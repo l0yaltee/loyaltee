@@ -3,18 +3,34 @@ import '@fontsource/big-shoulders-display/700';
 import '@fontsource/big-shoulders-display/800';
 import '@fontsource/big-shoulders-display/900';
 import '@fontsource/press-start-2p/400';
+// Big Shoulders has no Cyrillic; Fira Sans Extra Condensed draws the Russian display type.
+import '@fontsource/fira-sans-extra-condensed/cyrillic-800.css';
+import '@fontsource/fira-sans-extra-condensed/cyrillic-900.css';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/inter';
 import '@fontsource/jetbrains-mono/500';
-import '../styles/loyaltee.css';
+import '../../styles/loyaltee.css';
 
 import { getImage } from 'astro:assets';
-import Base from '../layouts/Base.astro';
-import MsStoreBadge from '../components/MsStoreBadge.astro';
-import MenuButton from '../components/MenuButton.astro';
-import heroTruck from '../assets/hero-truck.png';
-import { links, contact } from '../config';
-import { stages, ticker, principles, audiences, roles, bars } from '../data/loyaltee';
+import Base from '../../layouts/Base.astro';
+import MsStoreBadge from '../../components/MsStoreBadge.astro';
+import MenuButton from '../../components/MenuButton.astro';
+import heroTruck from '../../assets/hero-truck.png';
+import { links, contact } from '../../config';
+import LangSwitch from '../../components/LangSwitch.astro';
+import { stageIlvol, tickerColors, principlePixels, bars } from '../../data/loyaltee';
+import { localeStaticPaths, localizePath, t, type Locale } from '../../i18n';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
+const c = t(locale).loyaltee;
+const ilvolHref = localizePath(links.ilvol, locale);
+const stages = c.flow.stages.map((s, i) => ({ ...s, ilvol: stageIlvol[i] }));
+const tickerItems = c.ticker.map((s, i) => ({ s, c: tickerColors[i] }));
+// Doubled so the -50% translate loops seamlessly.
+const ticker = [...tickerItems, ...tickerItems];
+const roles = c.founder.roles;
 
 const [heroLg, heroSm] = await Promise.all([
   getImage({ src: heroTruck, width: 1600, format: 'webp', quality: 78 }),
@@ -25,8 +41,8 @@ const arrowUpRight = 'M7 17 17 7M8 7h9v9';
 ---
 
 <Base
-  title="Loyaltee — logistics, made easier"
-  description="Loyaltee automates the everyday work behind logistics, so carriers, brokers and dispatchers spend less time chasing updates and more time moving freight."
+  title={c.meta.title}
+  description={c.meta.description}
   themeColor="#10002b"
   favicon="/favicon-loyaltee.svg"
   introKey="loyaltee-intro"
@@ -40,33 +56,35 @@ const arrowUpRight = 'M7 17 17 7M8 7h9v9';
         <div class="road"><div class="plane"><div class="lane"></div></div></div>
         <div class="lights"><i></i><i></i></div>
         <div class="type"><b>LOYALTEE.</b><s></s></div>
-        <div class="lt-sub">Route loading</div>
+        <div class="lt-sub">{c.introSub}</div>
       </div>
     </div>
 
     <header class="header" data-menu>
       <div class="wrap header__bar">
         <a href="#top" class="px logo">LOYALTEE<span>.</span></a>
-        <nav class="navl" aria-label="Main">
-          <a href="#flow">The flow</a>
-          <a href="#products">Products</a>
-          <a href="#who">Who it's for</a>
-          <a href="#founder">Founder</a>
-          <a class="ilvol-pill" href={links.ilvol}><i class="blink"></i>ilvol<b>AI</b></a>
+        <nav class="navl" aria-label={c.nav.main}>
+          <a href="#flow">{c.nav.flow}</a>
+          <a href="#products">{c.nav.products}</a>
+          <a href="#who">{c.nav.who}</a>
+          <a href="#founder">{c.nav.founder}</a>
+          <a class="ilvol-pill" href={ilvolHref}><i class="blink"></i>ilvol<b>AI</b></a>
         </nav>
         <div class="header__actions">
-          <a class="btn btn-ghost btn-touch" href="#contact">Get in touch
+          <LangSwitch class="header__lang" />
+          <a class="btn btn-ghost btn-touch" href="#contact">{c.nav.contact}
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d={arrowUpRight}></path></svg></a>
           <MenuButton controls="loyaltee-menu" />
         </div>
       </div>
-      <nav class="menu-panel" id="loyaltee-menu" aria-label="Mobile" data-menu-panel>
-        <a href="#flow">The flow</a>
-        <a href="#products">Products</a>
-        <a href="#who">Who it's for</a>
-        <a href="#founder">Founder</a>
-        <a href="#contact">Get in touch</a>
-        <a class="ilvol-pill" href={links.ilvol}><i class="blink"></i>ilvol<b>AI</b></a>
+      <nav class="menu-panel" id="loyaltee-menu" aria-label={c.nav.mobile} data-menu-panel>
+        <a href="#flow">{c.nav.flow}</a>
+        <a href="#products">{c.nav.products}</a>
+        <a href="#who">{c.nav.who}</a>
+        <a href="#founder">{c.nav.founder}</a>
+        <a href="#contact">{c.nav.contact}</a>
+        <LangSwitch class="menu-panel__lang" />
+        <a class="ilvol-pill" href={ilvolHref}><i class="blink"></i>ilvol<b>AI</b></a>
       </nav>
     </header>
 
@@ -76,16 +94,16 @@ const arrowUpRight = 'M7 17 17 7M8 7h9v9';
         <div class="hero-img" aria-hidden="true"></div>
         <div class="hero-shade" aria-hidden="true"></div>
         <div class="scan" aria-hidden="true"></div>
-        <div class="hud hide-md" aria-hidden="true" style="right:6%;top:18%"><span class="px">Status update</span><b>Sent to broker · on time</b></div>
-        <div class="hud hide-md" aria-hidden="true" style="right:22%;bottom:22%"><span class="px">Next check call</span><b>Handled automatically</b></div>
+        <div class="hud hide-md" aria-hidden="true" style="right:6%;top:18%"><span class="px">{c.hud.statusLabel}</span><b>{c.hud.statusValue}</b></div>
+        <div class="hud hide-md" aria-hidden="true" style="right:22%;bottom:22%"><span class="px">{c.hud.nextLabel}</span><b>{c.hud.nextValue}</b></div>
         <div class="wrap hero__content">
-          <p class="px hero__kicker in"><i></i>Logistics, made easier</p>
-          <h1 class="display in" style="--d:.1s">Move faster.<br /><span>Work smarter.</span></h1>
-          <p class="lede in" style="--d:.25s">Loyaltee automates the everyday work behind logistics, so carriers, brokers and dispatchers spend less time chasing updates and more time moving freight.</p>
+          <p class="px hero__kicker in"><i></i>{c.hero.kicker}</p>
+          <h1 class="display in" style="--d:.1s">{c.hero.titleA}<br /><span>{c.hero.titleB}</span></h1>
+          <p class="lede in" style="--d:.25s">{c.hero.lede}</p>
           <div class="cta-row in" style="--d:.35s">
-            <a class="btn btn-solid" href="#products">See our products
+            <a class="btn btn-solid" href="#products">{c.hero.products}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
-            <a class="btn btn-ghost" href="#flow">How we think about it</a>
+            <a class="btn btn-ghost" href="#flow">{c.hero.how}</a>
           </div>
         </div>
         <div class="ticker-band" aria-hidden="true">
@@ -99,15 +117,15 @@ const arrowUpRight = 'M7 17 17 7M8 7h9v9';
       <section id="flow" class="wrap flow-section">
         <div class="head-row">
           <div class="section-head">
-            <span class="px kicker">/ The flow</span>
-            <h2 class="display h2">Every load runs the same road.</h2>
+            <span class="px kicker">{c.flow.kicker}</span>
+            <h2 class="display h2">{c.flow.title}</h2>
           </div>
-          <p class="lede">Pick a stop to see where time leaks out of a load's life, and what Loyaltee takes off your plate there.</p>
+          <p class="lede">{c.flow.lede}</p>
         </div>
         <div class="flow-scroll" data-flow-scroll>
           <div class="flow-track">
             <div class="flow-road" aria-hidden="true"></div>
-            <div class="flow" role="tablist" aria-label="Stages of a load" data-flow>
+            <div class="flow" role="tablist" aria-label={c.flow.aria} data-flow>
               {stages.map((s, i) => (
                 <button type="button" class="stop" role="tab" id={`stop-${i}`} aria-controls={`stage-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
                   <span class="stop__node"><span class="px">0{i + 1}</span></span>
@@ -123,11 +141,11 @@ const arrowUpRight = 'M7 17 17 7M8 7h9v9';
         {stages.map((s, i) => (
           <div class="box flow-panel" id={`stage-${i}`} role="tabpanel" aria-labelledby={`stop-${i}`} hidden={i !== 0}>
             <div class="flowpanel">
-              <div><span class="px kicker label-md">Stop 0{i + 1} · {s.name}</span><h3 class="display">{s.head}</h3></div>
-              <div><span class="px label-sm" style="color:var(--muted)">Where the time goes</span><p>{s.pain}</p></div>
+              <div><span class="px kicker label-md">{c.flow.stop} 0{i + 1} · {s.name}</span><h3 class="display">{s.head}</h3></div>
+              <div><span class="px label-sm" style="color:var(--muted)">{c.flow.pain}</span><p>{s.pain}</p></div>
               <div class="fix">
-                <span class="px kicker label-sm">With Loyaltee</span><p>{s.fix}</p>
-                {s.ilvol && <a href={links.ilvol}>Done here by ilvolAI →</a>}
+                <span class="px kicker label-sm">{c.flow.fix}</span><p>{s.fix}</p>
+                {s.ilvol && <a href={ilvolHref}>{c.flow.ilvolLink}</a>}
               </div>
             </div>
           </div>
@@ -139,15 +157,15 @@ const arrowUpRight = 'M7 17 17 7M8 7h9v9';
         <div class="wrap">
           <div class="head-row">
             <div class="section-head">
-              <span class="px kicker">/ The Loyaltee approach</span>
-              <h2 class="display h2">Reliable by design.</h2>
+              <span class="px kicker">{c.approach.kicker}</span>
+              <h2 class="display h2">{c.approach.title}</h2>
             </div>
-            <p class="lede">Helpful technology should feel like a capable teammate, not another system to manage.</p>
+            <p class="lede">{c.approach.lede}</p>
           </div>
           <div class="grid3">
-            {principles.map((p) => (
+            {c.approach.principles.map((p, i) => (
               <article class="principle">
-                <div class="pixels" aria-hidden="true">{p.px.map((c) => <i style={`background:${c}`}></i>)}</div>
+                <div class="pixels" aria-hidden="true">{principlePixels[i].map((px) => <i style={`background:${px}`}></i>)}</div>
                 <h3>{p.t}</h3>
                 <p>{p.b}</p>
               </article>
@@ -159,40 +177,40 @@ const arrowUpRight = 'M7 17 17 7M8 7h9v9';
       <!-- PRODUCTS -->
       <section id="products" class="wrap products">
         <div class="section-head">
-          <span class="px kicker">/ Products</span>
-          <h2 class="display h2">Tools that ride along.</h2>
+          <span class="px kicker">{c.products.kicker}</span>
+          <h2 class="display h2">{c.products.title}</h2>
         </div>
         <div class="prod">
           <div class="ilvol">
             <div class="ilvol__grid">
               <div class="ilvol__copy">
-                <span class="ilvol__avail"><i></i>Available now · Windows</span>
+                <span class="ilvol__avail"><i></i>{c.products.available}</span>
                 <span class="ilvol__mark">ilvol<span>AI</span></span>
-                <p>Listens to your broker call, fills in the load as they talk, and hands you a clean message for your driver. Every field shows how sure it is.</p>
+                <p>{c.products.body}</p>
                 <div class="ilvol__ctas">
-                  <a class="btn-ilvol" href={links.ilvol}>Visit ilvolAI<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d={arrowUpRight}></path></svg></a>
+                  <a class="btn-ilvol" href={ilvolHref}>{c.products.visit}<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d={arrowUpRight}></path></svg></a>
                   <MsStoreBadge compact />
                 </div>
               </div>
-              <div class="ilvol__demo" aria-label="Example capture">
-                <div class="ilvol__live">
+              <div class="ilvol__demo" aria-label={c.products.demoAria}>
+                <div class="ilvol__live" lang="en">
                   <div class="mini-orb" aria-hidden="true">{bars.map((b) => <span class="bar" style={`height:${b.h}px;animation-delay:${b.d}s`}></span>)}</div>
                   <p>“…Chicago to Dallas, dry van, Thursday morning, forty-four thousand…”</p>
                 </div>
-                <div class="fc"><div><div class="fc-l">Pickup</div><div class="fc-v">Chicago, IL · Thu 08:00</div></div><span class="conf">97%</span></div>
-                <div class="fc"><div><div class="fc-l">Delivery</div><div class="fc-v">Dallas, TX</div></div><span class="conf">95%</span></div>
-                <div class="fc"><div><div class="fc-l">Equipment</div><div class="fc-v">Dry Van · 44,000 lbs</div></div><span class="conf">99%</span></div>
-                <div class="fc review"><div><div class="fc-l">Rate · Needs review</div><div class="fc-v">$2,650</div></div><span class="conf">68%</span></div>
+                <div class="fc"><div><div class="fc-l">{c.products.demoPickup}</div><div class="fc-v">Chicago, IL · Thu 08:00</div></div><span class="conf">97%</span></div>
+                <div class="fc"><div><div class="fc-l">{c.products.demoDelivery}</div><div class="fc-v">Dallas, TX</div></div><span class="conf">95%</span></div>
+                <div class="fc"><div><div class="fc-l">{c.products.demoEquipment}</div><div class="fc-v">Dry Van · 44,000 lbs</div></div><span class="conf">99%</span></div>
+                <div class="fc review"><div><div class="fc-l">{c.products.demoRate}</div><div class="fc-v">$2,650</div></div><span class="conf">68%</span></div>
               </div>
             </div>
           </div>
           <div class="next-tool">
             <div>
-              <span class="px kicker label-md">Next on the road</span>
-              <h3 class="display">In the shop.</h3>
-              <p>The next Loyaltee tool is being built with the same people ilvolAI was built for. Tell us which part of your day you'd automate first.</p>
+              <span class="px kicker label-md">{c.products.nextKicker}</span>
+              <h3 class="display">{c.products.nextTitle}</h3>
+              <p>{c.products.nextBody}</p>
             </div>
-            <a class="btn btn-ghost" href="#contact">Suggest a tool</a>
+            <a class="btn btn-ghost" href="#contact">{c.products.nextCta}</a>
           </div>
         </div>
       </section>
@@ -201,11 +219,11 @@ const arrowUpRight = 'M7 17 17 7M8 7h9v9';
       <section id="who" class="band who">
         <div class="wrap">
           <div class="section-head">
-            <span class="px kicker">/ Who it's for</span>
-            <h2 class="display h2">Four seats. One desk.</h2>
+            <span class="px kicker">{c.who.kicker}</span>
+            <h2 class="display h2">{c.who.title}</h2>
           </div>
           <div class="grid4">
-            {audiences.map((a) => (
+            {c.who.audiences.map((a) => (
               <article class="box aud">
                 <span class="px kicker label-md">{a.label}</span>
                 <h3>{a.title}</h3>
@@ -221,18 +239,18 @@ const arrowUpRight = 'M7 17 17 7M8 7h9v9';
       <section id="founder" class="wrap founder-section">
         <div class="founder">
           <div>
-            <span class="px kicker">/ About the founder</span>
-            <h2 class="display">Built by someone who knows the flow.</h2>
-            <ol class="roles" aria-label="Roles before Loyaltee">
+            <span class="px kicker">{c.founder.kicker}</span>
+            <h2 class="display">{c.founder.title}</h2>
+            <ol class="roles" aria-label={c.founder.rolesAria}>
               {roles.map((r, i) => (
                 <li><span>{r}</span>{i < roles.length - 1 && <span class="arrow" aria-hidden="true">→</span>}</li>
               ))}
             </ol>
           </div>
           <div>
-            <p class="quote">“I'm Biloliddin Sodiqjonov. Before Loyaltee, I worked across logistics as an updater, update manager, dispatcher and broker. I saw where time was lost, and how much faster every flow could be.”</p>
-            <p class="lede">Loyaltee comes from that firsthand experience: practical automation for the people doing the work every day.</p>
-            <div class="signature"><span aria-hidden="true">BS</span><span><b>Biloliddin Sodiqjonov</b><small>Founder, Loyaltee</small></span></div>
+            <p class="quote">{c.founder.quote}</p>
+            <p class="lede">{c.founder.lede}</p>
+            <div class="signature"><span aria-hidden="true">BS</span><span><b>{c.founder.name}</b><small>{c.founder.role}</small></span></div>
           </div>
         </div>
       </section>
@@ -242,8 +260,8 @@ const arrowUpRight = 'M7 17 17 7M8 7h9v9';
         <div class="contact__lane" aria-hidden="true"></div>
         <div class="wrap">
           <div class="section-head">
-            <span class="px">/ Let's connect</span>
-            <h2 class="display">Make logistics<br />feel lighter.</h2>
+            <span class="px">{c.contact.kicker}</span>
+            <h2 class="display">{c.contact.titleA}<br />{c.contact.titleB}</h2>
           </div>
           <div class="contact__list">
             <a href={`mailto:${contact.email}`}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16"></rect><path d="m22 6-10 7L2 6"></path></svg>{contact.email}</a>
@@ -261,16 +279,16 @@ const arrowUpRight = 'M7 17 17 7M8 7h9v9';
         <div class="foot">
           <div class="foot__brand">
             <span class="px logo">LOYALTEE<span>.</span></span>
-            <p>Automation for the people moving things forward.</p>
+            <p>{c.footer.tagline}</p>
           </div>
           <div class="foot__cols">
-            <div class="foot__col"><span class="px">Company</span><a href="#flow">The flow</a><a href="#founder">Founder</a><a href="#contact">Contact</a></div>
-            <div class="foot__col"><span class="px">Products</span><a href={links.ilvol}>ilvolAI</a><a href={links.store}>Microsoft Store</a></div>
+            <div class="foot__col"><span class="px">{c.footer.company}</span><a href="#flow">{c.nav.flow}</a><a href="#founder">{c.nav.founder}</a><a href="#contact">{c.footer.contact}</a></div>
+            <div class="foot__col"><span class="px">{c.footer.products}</span><a href={ilvolHref}>ilvolAI</a><a href={links.store}>{c.footer.store}</a></div>
           </div>
         </div>
         <div class="foot__bottom">
           <span>© {year} Loyaltee</span>
-          <button type="button" class="px link-btn" data-replay-intro>Replay intro ▸</button>
+          <button type="button" class="px link-btn" data-replay-intro>{c.footer.replay}</button>
         </div>
       </div>
     </footer>

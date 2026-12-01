@@ -1,9 +1,11 @@
 ---
 // Hamburger toggle for headers marked [data-menu]; behaviour lives in Base.astro.
+import { localeFromUrl, t } from '../i18n';
 interface Props { controls: string; class?: string }
 const { controls, class: className } = Astro.props;
+const { menuOpen, menuClose } = t(localeFromUrl(Astro.url)).common;
 ---
-<button type="button" class:list={['menu-btn', className]} data-menu-toggle aria-expanded="false" aria-controls={controls} aria-label="Open menu">
+<button type="button" class:list={['menu-btn', className]} data-menu-toggle aria-expanded="false" aria-controls={controls} aria-label={menuOpen} data-label-open={menuOpen} data-label-close={menuClose}>
   <span></span><span></span><span></span>
 </button>
 
@@ -33,7 +35,8 @@ const { controls, class: className } = Astro.props;
   :global([data-open]) .menu-btn span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   :global([data-open]) .menu-btn span:nth-child(2) { opacity: 0; }
   :global([data-open]) .menu-btn span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-  @media (max-width: 1000px) {
+  /* Same breakpoint as the nav in ilvol.css and loyaltee.css. */
+  @media (max-width: 1220px) {
     .menu-btn { display: inline-flex; }
   }
 </style>

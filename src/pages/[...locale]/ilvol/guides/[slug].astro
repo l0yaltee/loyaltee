@@ -1,0 +1,90 @@
+---
+import '@fontsource/big-shoulders-display/700';
+import '@fontsource/big-shoulders-display/800';
+import '@fontsource/big-shoulders-display/900';
+import '@fontsource/press-start-2p/400';
+// Big Shoulders has no Cyrillic; Fira Sans Extra Condensed draws the Russian display type.
+import '@fontsource/fira-sans-extra-condensed/cyrillic-800.css';
+import '@fontsource/fira-sans-extra-condensed/cyrillic-900.css';
+import '@fontsource-variable/inter';
+import '@fontsource/jetbrains-mono/400';
+import '@fontsource/jetbrains-mono/500';
+import '../../../../styles/ilvol.css';
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../../../layouts/Base.astro';
+import IlvolHeader from '../../../../components/IlvolHeader.astro';
+import IlvolFooter from '../../../../components/IlvolFooter.astro';
+import { links, contact, ilvolIcons } from '../../../../config';
+
+import { locales, localeParam, localizePath, localeInfo, entriesFor, t } from '../../../../i18n';
+
+// One page per guide per language. Translations are in guides/<lang>/<slug>.md;
+// without one the English guide is shown, with a note saying so.
+export const getStaticPaths = (async () => {
+  const all = await getCollection('guides');
+  return locales.flatMap((locale) =>
+    entriesFor(all, locale).map(({ slug, entry, fallback }) => ({
+      params: { locale: localeParam(locale), slug },
+      props: { locale, guide: entry, fallback },
+    })),
+  );
+}) satisfies GetStaticPaths;
+
+const { locale, guide, fallback } = Astro.props;
+const g = t(locale).guides;
+const { Content, headings } = await render(guide);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const date = new Intl.DateTimeFormat(localeInfo[locale].intl, { dateStyle: 'long', timeZone: 'UTC' });
+const { title, description, hero, heroAlt, updated } = guide.data;
+const audience = guide.data.for;
+// Text from an untranslated guide keeps its own language for screen readers.
+const contentLang = fallback ? 'en' : undefined;
+---
+
+<Base title={`${title} — ${g.titleSuffix}`} description={description} themeColor="#0e1216" {...ilvolIcons} introKey="ilvol-intro" noIntro>
+  <div class="page">
+    <IlvolHeader current="guides" />
+    <main class="wrap guide">
+      <nav class="crumbs" aria-label={t(locale).common.breadcrumb}><a href={localizePath(links.ilvol, locale)}>IlvolAI</a><span aria-hidden="true">/</span><a href={localizePath(links.guides, locale)}>{g.title}</a></nav>
+      <header class="guide__head">
+        <span class="eyebrow">{g.guideEyebrow}</span>
+        {fallback && <p class="fallback-note">{g.fallback}</p>}
+        <h1 class="display guide__title" lang={contentLang}>{title}</h1>
+        <p class="guides__lede" lang={contentLang}>{description}</p>
+        <p class="guide__meta">
+          {audience && <span lang={contentLang}>{t(fallback ? 'en' : locale).guides.forAudience(audience)}</span>}
+          <span>{g.lastUpdated} <time datetime={updated.toISOString().slice(0, 10)}>{date.format(updated)}</time></span>
+        </p>
+        <Image class="guide__hero" src={hero} alt={heroAlt} widths={[640, 1000]} sizes="(max-width: 1100px) 100vw, 1000px" loading="eager" />
+      </header>
+
+      <div class="guide__layout">
+        {toc.length > 0 && (
+          <aside class="toc" aria-label={g.toc}>
+            <details class="toc__mobile">
+              <summary>{g.toc}</summary>
+              <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+            </details>
+            <div class="toc__desktop">
+              <b>{g.toc}</b>
+              <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+            </div>
+          </aside>
+        )}
+        <article class="prose">
+          <div lang={contentLang}><Content /></div>
+          <section class="stuck glass" aria-labelledby="stuck-title">
+            <h2 id="stuck-title">{g.stuckTitle}</h2>
+            <p>{g.stuckBody}</p>
+            <a class="btn-dl" href={`https://t.me/${contact.telegram}`} rel="noopener">
+              <span class="btn-dl__text"><b>{g.stuckCta}</b><small>@{contact.telegram}</small></span>
+            </a>
+          </section>
+        </article>
+      </div>
+    </main>
+    <IlvolFooter />
+  </div>
+</Base>

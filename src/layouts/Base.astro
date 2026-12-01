@@ -1,4 +1,6 @@
 ---
+import { locales, localeInfo, localeFromUrl, stripLocale, localizePath, defaultLocale, langStorageKey } from '../i18n';
+
 interface Props {
   title: string;
   description: string;
@@ -16,27 +18,53 @@ interface Props {
 
 const { title, description, themeColor, favicon, appleTouchIcon, ogImage, introKey, noIntro = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const locale = localeFromUrl(Astro.url);
+// Every page exists in every language (untranslated documents fall back to English).
+const basePath = stripLocale(Astro.url.pathname);
+const alternates = Object.fromEntries(locales.map((l) => [l, localizePath(basePath, l)]));
 const faviconType = favicon.endsWith('.svg') ? 'image/svg+xml' : 'image/png';
 // Link previews need an absolute URL; a bare path is not fetched.
 const ogImageUrl = ogImage ? new URL(ogImage, Astro.site) : null;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {locale === defaultLocale && (
+      <script is:inline define:vars={{ alternates, langStorageKey, locales }}>
+        // English pages sit at the unprefixed URLs. Send a visitor who picked Uzbek or
+        // Russian (or whose browser asks for it first, on a first visit) to that
+        // version of the same page, before anything paints.
+        try {
+          var want = localStorage.getItem(langStorageKey);
+          if (!want) {
+            var prefs = navigator.languages || [navigator.language || ''];
+            for (var i = 0; i < prefs.length && !want; i++) {
+              var code = String(prefs[i]).toLowerCase().split('-')[0];
+              if (locales.indexOf(code) !== -1) want = code;
+            }
+          }
+          if (want && want !== 'en' && alternates[want]) location.replace(alternates[want] + location.search + location.hash);
+        } catch (e) {}
+      </script>
+    )}
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={themeColor} />
     <meta name="color-scheme" content="dark" />
     <link rel="canonical" href={canonical} />
+    {locales.map((l) => <link rel="alternate" hreflang={l} href={new URL(alternates[l], Astro.site)} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(alternates[defaultLocale], Astro.site)} />
     <link rel="icon" type={faviconType} href={favicon} />
     {appleTouchIcon && <link rel="apple-touch-icon" href={appleTouchIcon} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={localeInfo[locale].og} />
+    {locales.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={localeInfo[l].og} />)}
     {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
     {ogImageUrl && <meta property="og:image:alt" content="IlvolAI logo" />}
     <meta name="twitter:card" content="summary" />
@@ -61,7 +89,8 @@ const ogImageUrl = ogImage ? new URL(ogImage, Astro.site) : null;
         const set = (open: boolean) => {
           header.toggleAttribute('data-open', open);
           toggle.setAttribute('aria-expanded', String(open));
-          toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+          const label = open ? toggle.dataset.labelClose : toggle.dataset.labelOpen;
+          if (label) toggle.setAttribute('aria-label', label);
         };
         toggle.addEventListener('click', () => set(!header.hasAttribute('data-open')));
         panel.addEventListener('click', (e) => {
@@ -73,7 +102,15 @@ const ogImageUrl = ogImage ? new URL(ogImage, Astro.site) : null;
             toggle.focus();
           }
         });
-        matchMedia('(min-width: 1001px)').addEventListener('change', (e) => e.matches && set(false));
+        matchMedia('(min-width: 1221px)').addEventListener('change', (e) => e.matches && set(false));
+      });
+
+      // Language switcher: remember the pick, and keep the section the visitor is on.
+      document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) => {
+        a.addEventListener('click', () => {
+          try { localStorage.setItem(a.dataset.langKey!, a.dataset.lang!); } catch {}
+          if (location.hash) a.href = a.href.split('#')[0] + location.hash;
+        });
       });
 
       // "Replay intro": re-insert the intro node so its CSS animations restart.

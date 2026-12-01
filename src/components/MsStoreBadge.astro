@@ -1,12 +1,14 @@
 ---
 // The official-looking "Get it from Microsoft" badge used on both sites.
 import { links } from '../config';
+import { localeFromUrl, t } from '../i18n';
 interface Props { compact?: boolean; class?: string }
 const { compact = false, class: className } = Astro.props;
+const badge = t(localeFromUrl(Astro.url)).common.msBadge;
 ---
-<a class:list={['ms-badge', { 'ms-badge--compact': compact }, className]} href={links.store} aria-label="Get it from Microsoft">
+<a class:list={['ms-badge', { 'ms-badge--compact': compact }, className]} href={links.store} aria-label={badge.label}>
   <svg width={compact ? 22 : 24} height={compact ? 22 : 24} viewBox="0 0 23 23" aria-hidden="true"><path fill="#f25022" d="M1 1h10v10H1z"></path><path fill="#7fba00" d="M12 1h10v10H12z"></path><path fill="#00a4ef" d="M1 12h10v10H1z"></path><path fill="#ffb900" d="M12 12h10v10H12z"></path></svg>
-  <span class="ms-badge__text"><small>Get it from</small><b>Microsoft</b></span>
+  <span class="ms-badge__text"><small>{badge.small}</small><b>{badge.big}</b></span>
 </a>
 
 <style>

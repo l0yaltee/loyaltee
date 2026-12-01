@@ -1,0 +1,44 @@
+---
+// EN / UZ / RU links to the same page in each language. Clicking one stores the
+// choice (Base.astro), so the English URLs send the visitor back to it next time.
+import { locales, localeInfo, localeFromUrl, stripLocale, localizePath, langStorageKey, t } from '../i18n';
+
+interface Props { class?: string }
+const { class: className } = Astro.props;
+const current = localeFromUrl(Astro.url);
+const path = stripLocale(Astro.url.pathname);
+---
+
+<nav class:list={['lang', className]} aria-label={t(current).common.language}>
+  {locales.map((l) => (
+    <a
+      href={localizePath(path, l)}
+      hreflang={l}
+      lang={l}
+      title={localeInfo[l].name}
+      aria-label={localeInfo[l].name}
+      aria-current={l === current ? 'true' : undefined}
+      data-lang={l}
+      data-lang-key={langStorageKey}
+    >{localeInfo[l].short}</a>
+  ))}
+</nav>
+
+<!-- Global and low-specificity, so each site's header CSS can hide or restyle it. -->
+<style is:global>
+  .lang { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; }
+  .lang a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0 4px;
+    border-radius: 8px;
+    color: inherit;
+    opacity: 0.62;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+  }
+  .lang a:hover { opacity: 1; }
+  .lang a[aria-current] { opacity: 1; background: rgba(255, 255, 255, 0.1); }
+</style>

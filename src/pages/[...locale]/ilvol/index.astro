@@ -3,30 +3,45 @@ import '@fontsource/big-shoulders-display/700';
 import '@fontsource/big-shoulders-display/800';
 import '@fontsource/big-shoulders-display/900';
 import '@fontsource/press-start-2p/400';
+// Big Shoulders has no Cyrillic; Fira Sans Extra Condensed draws the Russian display type.
+import '@fontsource/fira-sans-extra-condensed/cyrillic-800.css';
+import '@fontsource/fira-sans-extra-condensed/cyrillic-900.css';
 import '@fontsource-variable/inter';
 import '@fontsource/jetbrains-mono/400';
 import '@fontsource/jetbrains-mono/500';
-import '../../styles/ilvol.css';
+import '../../../styles/ilvol.css';
 
-import Base from '../../layouts/Base.astro';
-import WindowsLogo from '../../components/WindowsLogo.astro';
-import MsStoreBadge from '../../components/MsStoreBadge.astro';
-import IlvolHeader from '../../components/IlvolHeader.astro';
-import IlvolFooter from '../../components/IlvolFooter.astro';
-import SendLink from '../../components/SendLink.astro';
-import { links, contact, releaseManifest, ilvolIcons } from '../../config';
+import Base from '../../../layouts/Base.astro';
+import WindowsLogo from '../../../components/WindowsLogo.astro';
+import MsStoreBadge from '../../../components/MsStoreBadge.astro';
+import IlvolHeader from '../../../components/IlvolHeader.astro';
+import IlvolFooter from '../../../components/IlvolFooter.astro';
+import SendLink from '../../../components/SendLink.astro';
+import { links, contact, releaseManifest, ilvolIcons } from '../../../config';
 import displayFont from '@fontsource/big-shoulders-display/files/big-shoulders-display-latin-800-normal.woff2?url';
 import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import {
-  heroFields, heroMoreCount, confFields, steps, fieldNames, fieldCount, team, accents,
-  soloPlans, teamPlans, faqs, introBars, orbBars, bigBars, type Plan,
-} from '../../data/ilvol';
+  heroFields, heroMoreCount, confFields, fieldIds, fieldCount, team, accents, freeMinutes,
+  soloPlans, teamPlans, introBars, orbBars, bigBars, type Plan, type PlanFeature,
+} from '../../../data/ilvol';
+import { localeStaticPaths, localizePath, formatNumber, localeInfo, t, type Locale } from '../../../i18n';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
+const d = t(locale);
+const p = d.ilvol;
+const privacy = localizePath(links.privacy, locale);
 
 // Both groups are shown, one under the other, so team plans are not hidden behind a tab.
-const planGroups: { id: string; label: string; note: string; plans: Plan[] }[] = [
-  { id: 'solo', label: 'For you', note: 'One dispatcher', plans: soloPlans },
-  { id: 'team', label: 'For teams', note: 'A dispatch office sharing one pool of minutes', plans: teamPlans },
+const planGroups: { id: 'solo' | 'team'; plans: Plan[] }[] = [
+  { id: 'solo', plans: soloPlans },
+  { id: 'team', plans: teamPlans },
 ];
+const featureText = ([key, n]: PlanFeature) => {
+  const f = p.plans.features[key];
+  return typeof f === 'function' ? f(n!) : f;
+};
 
 // Shade ramp per accent: 400/300 mix toward white, 600 toward black, ink is a near-black of the hue.
 const hexToRgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -37,7 +52,7 @@ const defaultRamp = {
   '--accent-300': '#bea5ff', '--accent-400': '#ab86ff', '--accent-500': '#995fff', '--accent-600': '#7949cc',
   '--accent-ink': '#1a0d32', '--accent-hover': '#a571ff', '--accent-rgb': '153, 95, 255',
 };
-const palette = Object.fromEntries(accents.map(([, hex], i) => [hex, i === 0 ? defaultRamp : {
+const palette = Object.fromEntries(accents.map((hex, i) => [hex, i === 0 ? defaultRamp : {
   '--accent-300': toHex(mix(hex, 255, 0.4)),
   '--accent-400': toHex(mix(hex, 255, 0.2)),
   '--accent-500': hex,
@@ -49,8 +64,8 @@ const palette = Object.fromEntries(accents.map(([, hex], i) => [hex, i === 0 ? d
 ---
 
 <Base
-  title="IlvolAI — broker calls to driver-ready loads"
-  description="IlvolAI listens to your broker call, fills in pickup, stops, delivery, rate and weight as they talk, and hands you a clean message for your driver. For Windows."
+  title={p.meta.title}
+  description={p.meta.description}
   themeColor="#0e1216"
   {...ilvolIcons}
   introKey="ilvol-intro"
@@ -105,19 +120,19 @@ const palette = Object.fromEntries(accents.map(([, hex], i) => [hex, i === 0 ? d
       <section id="top" class="wrap hero">
         <div class="hero-grid">
           <div class="hero-copy">
-            <div class="pill-live"><span class="livedot"></span>For dispatchers booking US freight from Uzbekistan</div>
-            <h1 class="display">Hear the load.<br /><span>Send the load.</span></h1>
-            <p class="hero-lede">IlvolAI listens to your broker call, writes down pickup, stops, delivery, rate and weight while the broker talks, and hands you a clean message for your driver. Shows how sure it is about every field.</p>
+            <div class="pill-live"><span class="livedot"></span>{p.hero.pill}</div>
+            <h1 class="display">{p.hero.titleA}<br /><span>{p.hero.titleB}</span></h1>
+            <p class="hero-lede">{p.hero.lede}</p>
             <div class="cta-row">
               <a class="btn-dl" href={links.download} data-download>
                 <WindowsLogo size={26} />
-                <span class="btn-dl__text"><b>Download for Windows</b><small class="mono"><span data-version data-sep=" · "></span>Windows 10/11 · x64</small></span>
+                <span class="btn-dl__text"><b>{p.hero.download}</b><small class="mono"><span data-version data-sep=" · "></span>{p.hero.requirements}</small></span>
               </a>
               <MsStoreBadge />
             </div>
             <SendLink class="sendlink--hero" />
             <div class="hero-facts">
-              <span>Free plan: 60 talk minutes a month</span><span>No card to start</span><span>Pay in so'm with Payme or Click</span>
+              {p.hero.facts(freeMinutes).map((f) => <span>{f}</span>)}
             </div>
           </div>
 
@@ -125,9 +140,9 @@ const palette = Object.fromEntries(accents.map(([, hex], i) => [hex, i === 0 ? d
             <div class="glass mock">
               <div class="mock__top">
                 <div class="mock__dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                <span class="mock__status"><span class="livedot"></span>Listening · System audio</span>
+                <span class="mock__status"><span class="livedot"></span>{p.hero.mockStatus}</span>
               </div>
-              <div class="mock__live">
+              <div class="mock__live" lang="en">
                 <div class="orb" aria-hidden="true">
                   <div class="orb-glow"></div><div class="orb-ring"></div>
                   <div class="orb-core">
@@ -138,23 +153,23 @@ const palette = Object.fromEntries(accents.map(([, hex], i) => [hex, i === 0 ? d
               </div>
               <div class="mock__fields">
                 <!-- The app's main-window field list (#168): one card, a row per filled field, empty ones folded. -->
-                <ul class="frows" aria-label="Load fields">
+                <ul class="frows" aria-label={p.hero.fieldsAria}>
                   {heroFields.map((f, i) => (
                     <li class="frow" style={`--i:${i}`}>
-                      {f.review && <span class="frow__flag" role="img" aria-label="Low confidence, check this" title="Low confidence, check this"></span>}
-                      <span class="frow__label">{f.label}</span>
+                      {f.review && <span class="frow__flag" role="img" aria-label={p.hero.lowConfidence} title={p.hero.lowConfidence}></span>}
+                      <span class="frow__label">{d.fields[f.id]}</span>
                       <span class="frow__value">{f.value}</span>
                       <span class:list={['conf', 'frow__conf', f.tier]}>{f.pct}</span>
                       <span class="frow__check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
                     </li>
                   ))}
                 </ul>
-                <p class="frows-more">+ {heroMoreCount} more fields</p>
+                <p class="frows-more">{p.hero.moreFields(heroMoreCount)}</p>
               </div>
             </div>
             <div class="glass driver-msg">
-              <div class="driver-msg__head"><span>Message for driver</span><span class="driver-msg__copied">Copied</span></div>
-              <pre class="mono">LOAD DETAILS
+              <div class="driver-msg__head"><span>{p.hero.driverMessage}</span><span class="driver-msg__copied">{p.hero.copied}</span></div>
+              <pre class="mono" lang="en">LOAD DETAILS
 Pickup: Amarillo, TX — Tue 6/24, 8:00 AM
 Delivery: Tulsa, OK — Thu 6/26, 6:00 AM
 Rate: $2.80/mile ($2,100 total)
@@ -165,23 +180,23 @@ Equipment: Reefer · 43,000 lbs</pre>
       </section>
 
       <!-- WORKS WITH -->
-      <section class="works" aria-label="Works with">
+      <section class="works" aria-label={p.works.aria}>
         <div class="wrap">
-          <span class="works__label">Captures calls from the apps you already dial with</span>
-          <div class="works__list"><span>RingCentral</span><span>Zoom</span><span>Microsoft Teams</span><span>Any mic</span></div>
+          <span class="works__label">{p.works.label}</span>
+          <div class="works__list"><span>RingCentral</span><span>Zoom</span><span>Microsoft Teams</span><span>{p.works.anyMic}</span></div>
         </div>
       </section>
 
       <!-- HOW IT WORKS -->
       <section id="how" class="wrap how">
         <div class="section-head">
-          <span class="eyebrow">How it works</span>
-          <h2 class="display h2">One call. Three moves.</h2>
+          <span class="eyebrow">{p.how.eyebrow}</span>
+          <h2 class="display h2">{p.how.title}</h2>
         </div>
         <div class="steps">
-          {steps.map((s) => (
+          {p.how.steps.map((s, i) => (
             <article class="glass step">
-              <div class="step__top"><span class="display step__n">{s.n}</span><span class="mono tag">{s.tag}</span></div>
+              <div class="step__top"><span class="display step__n">{String(i + 1).padStart(2, '0')}</span><span class="mono tag">{s.tag}</span></div>
               <h3>{s.title}</h3>
               <p class="card-text">{s.body}</p>
             </article>
@@ -192,22 +207,22 @@ Equipment: Reefer · 43,000 lbs</pre>
       <!-- FEATURES -->
       <section id="features" class="wrap features">
         <div class="section-head">
-          <span class="eyebrow">Features</span>
-          <h2 class="display h2">Built for the dispatch desk, not the meeting room.</h2>
+          <span class="eyebrow">{p.features.eyebrow}</span>
+          <h2 class="display h2">{p.features.title}</h2>
         </div>
         <div class="feat">
           <article class="glass feat-card feat-card--big span3">
             <div class="chips">
-              <span class="chip chip--tint"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0M12 17v5"></path></svg>Microphone</span>
-              <span class="chip chip--solid"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>System audio</span>
+              <span class="chip chip--tint"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0M12 17v5"></path></svg>{p.features.chipMic}</span>
+              <span class="chip chip--solid"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>{p.features.chipSystem}</span>
             </div>
-            <h3>Mic or system audio</h3>
-            <p>Repeat the details into your mic, or let IlvolAI hear the broker directly from RingCentral, Zoom or Teams. Live transcription starts in seconds.</p>
+            <h3>{p.features.micTitle}</h3>
+            <p>{p.features.micBody}</p>
           </article>
           <article class="glass feat-card feat-card--big span3">
-            <div class="mono field-names">{fieldNames.map((n) => <span>{n}</span>)}</div>
-            <h3>{fieldCount} load fields, multi-stop included</h3>
-            <p>Pickup and delivery windows, live unload or drop and hook, trailer instructions, lumpers. A load with four stops comes out as four stops.</p>
+            <div class="mono field-names">{fieldIds.map((id) => <span>{d.fields[id].toLocaleLowerCase(localeInfo[locale].intl)}</span>)}</div>
+            <h3>{p.features.fieldsTitle(fieldCount)}</h3>
+            <p>{p.features.fieldsBody}</p>
           </article>
           <article class="glass feat-card span2">
             <!-- The floating widget (f7d19c2 in the app repo): just a mic at rest; hovering shows its four buttons. -->
@@ -220,34 +235,34 @@ Equipment: Reefer · 43,000 lbs</pre>
                 <span class="wmic__btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></span>
               </span>
             </div>
-            <h3>A mic that floats over your calls</h3>
-            <p>At rest the widget is just a mic above your other windows. Hover it for load details, Settings, the app or close. Load details opens the whole load right there, with the mic docked at the bottom.</p>
+            <h3>{p.features.widgetTitle}</h3>
+            <p>{p.features.widgetBody}</p>
           </article>
           <article class="glass feat-card span2">
             <div class="mini-chart" aria-hidden="true">
               {[[40, 0.35], [62, 0.5], [48, 0.5], [80, 0.7], [100, 1]].map(([h, a]) => <i style={`height:${h}%;background:rgba(var(--accent-rgb),${a})`}></i>)}
             </div>
-            <h3>History and your numbers</h3>
-            <p>Every load you captured, searchable, with stats on lanes, equipment and rates.</p>
+            <h3>{p.features.historyTitle}</h3>
+            <p>{p.features.historyBody}</p>
           </article>
           <article class="glass feat-card span2">
             <div class="avatars" aria-hidden="true">{team.map((t) => <span style={`background:${t.bg}${'fg' in t ? `;color:${t.fg}` : ''}`}>{t.i}</span>)}</div>
-            <h3>Team console</h3>
-            <p>Add dispatchers, share one pool of talk minutes, and see who captured what.</p>
+            <h3>{p.features.teamTitle}</h3>
+            <p>{p.features.teamBody}</p>
           </article>
           <article class="glass feat-card feat-card--row span4">
             <div>
-              <h3>Your colour, your desk</h3>
-              <p>The app opens in IlvolAI violet. Switch the accent to any of eight presets or type your own hex.</p>
+              <h3>{p.features.accentTitle}</h3>
+              <p>{p.features.accentBody}</p>
             </div>
-            <div class="swatches" role="group" aria-label="Accent colour">
-              {accents.map(([label, hex], i) => <button type="button" data-accent={hex} title={label} aria-label={label} aria-pressed={i === 0 ? 'true' : 'false'} style={`--c:${hex}`}></button>)}
+            <div class="swatches" role="group" aria-label={p.features.accentAria}>
+              {accents.map((hex, i) => [p.features.accentNames[i], hex]).map(([label, hex], i) => <button type="button" data-accent={hex} title={label} aria-label={label} aria-pressed={i === 0 ? 'true' : 'false'} style={`--c:${hex}`}></button>)}
             </div>
           </article>
           <article class="glass feat-card span2">
             <div class="pay-logos"><span>Payme</span><span>Click</span></div>
-            <h3>Pay in so'm</h3>
-            <p>Subscribe or top up with Payme or Click. Your plan updates by itself once the payment clears.</p>
+            <h3>{p.features.payTitle}</h3>
+            <p>{p.features.payBody}</p>
           </article>
         </div>
       </section>
@@ -256,21 +271,21 @@ Equipment: Reefer · 43,000 lbs</pre>
       <section class="wrap confidence">
         <div class="conf-row">
           <div class="conf-copy">
-            <span class="eyebrow">Confidence on every field</span>
-            <h2 class="display h2">It tells you what to double-check.</h2>
-            <p>Broker speech is fast and messy. Every field gets a percentage. Anything under 70% is flagged for review before it reaches your driver, and every value stays editable.</p>
+            <span class="eyebrow">{p.confidence.eyebrow}</span>
+            <h2 class="display h2">{p.confidence.title}</h2>
+            <p>{p.confidence.body}</p>
             <div class="conf-legend">
-              <span class="conf hi">80–100% · solid</span>
-              <span class="conf med">50–79% · check it</span>
-              <span class="conf lo">under 50% · ask again</span>
+              <span class="conf hi">{p.confidence.hi}</span>
+              <span class="conf med">{p.confidence.med}</span>
+              <span class="conf lo">{p.confidence.lo}</span>
             </div>
           </div>
           <div class="conf-list">
-            <ul class="frows frows--lg" aria-label="Load fields with their confidence">
+            <ul class="frows frows--lg" aria-label={p.confidence.aria}>
               {confFields.map((f, i) => (
                 <li class="frow" style={`--i:${i}`}>
-                  {f.review && <span class="frow__flag" role="img" aria-label="Low confidence, check this" title="Low confidence, check this"></span>}
-                  <span class="frow__label">{f.label}</span>
+                  {f.review && <span class="frow__flag" role="img" aria-label={p.hero.lowConfidence} title={p.hero.lowConfidence}></span>}
+                  <span class="frow__label">{d.fields[f.id]}</span>
                   <span class="frow__value">{f.value}</span>
                   <span class:list={['conf', 'frow__conf', f.tier]}>{f.pct}</span>
                   <span class="frow__check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
@@ -302,33 +317,33 @@ Equipment: Reefer · 43,000 lbs</pre>
         <div class="wrap">
           <div class="plans-head">
             <div class="section-head">
-              <span class="eyebrow">Plans</span>
-              <h2 class="display h2">Priced in so'm. Counted in minutes.</h2>
+              <span class="eyebrow">{p.plans.eyebrow}</span>
+              <h2 class="display h2">{p.plans.title}</h2>
             </div>
           </div>
           {planGroups.map((g) => (
             <div class="plans-group" id={`plans-${g.id}`} role="group" aria-labelledby={`plans-title-${g.id}`}>
-            <h3 class="plans-group__title" id={`plans-title-${g.id}`}>{g.label}<small>{g.note}</small></h3>
+            <h3 class="plans-group__title" id={`plans-title-${g.id}`}>{p.plans[g.id].label}<small>{p.plans[g.id].note}</small></h3>
             <div class="plans" style={`--cols:${g.plans.length}`}>
-              {g.plans.map((p) => (
-                <article class:list={['plan', { 'plan--popular': p.popular }]}>
-                  {p.popular && <span class="plan__badge">Most popular</span>}
-                  <div class="plan__name"><span class="display">{p.name}</span><small>{p.tagline}</small></div>
-                  <div class="plan__price"><span class="display">{p.price}</span><small class="mono">{p.per}</small></div>
+              {g.plans.map((plan) => (
+                <article class:list={['plan', { 'plan--popular': plan.popular }]}>
+                  {plan.popular && <span class="plan__badge">{p.plans.popular}</span>}
+                  <div class="plan__name"><span class="display">{p.plans.names[plan.id].name}</span><small>{p.plans.names[plan.id].tagline}</small></div>
+                  <div class="plan__price"><span class="display">{formatNumber(plan.price, locale)}</span><small class="mono">{p.plans.units[plan.unit]}</small></div>
                   <ul>
-                    {p.features.map((ft) => (
-                      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-400)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>{ft}</li>
+                    {plan.features.map((ft) => (
+                      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-400)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>{featureText(ft)}</li>
                     ))}
                   </ul>
-                  <a class="plan__cta" href="#download">{p.cta}</a>
+                  <a class="plan__cta" href="#download">{p.plans.names[plan.id].cta}</a>
                 </article>
               ))}
             </div>
-            {g.plans.length > 1 && <p class="plans-hint" aria-hidden="true">Swipe to see every plan →</p>}
+            {g.plans.length > 1 && <p class="plans-hint" aria-hidden="true">{p.plans.swipe}</p>}
             </div>
           ))}
-          <p class="plans-note">Upgrade any time and pay the new plan's full price. A downgrade waits until the end of the period you already paid for.</p>
-          <p class="plans-contact">Questions before you choose? Write to <a href={`mailto:${contact.email}`}>{contact.email}</a> or message us on <a href={`https://t.me/${contact.telegram}`} rel="noopener">Telegram</a>.</p>
+          <p class="plans-note">{p.plans.note}</p>
+          <p class="plans-contact">{p.plans.contactBefore}<a href={`mailto:${contact.email}`}>{contact.email}</a>{p.plans.contactMiddle}<a href={`https://t.me/${contact.telegram}`} rel="noopener">{p.plans.contactTelegram}</a>{p.plans.contactAfter}</p>
         </div>
       </section>
 
@@ -336,29 +351,29 @@ Equipment: Reefer · 43,000 lbs</pre>
       <section id="download" class="wrap download">
         <div class="download__card">
           <div class="download__bars" aria-hidden="true">{bigBars.map((h) => <i style={`height:${h}px`}></i>)}</div>
-          <span class="download__eyebrow">Download</span>
-          <h2 class="display">Your next call is the first test.</h2>
-          <p class="download__lede">Install IlvolAI, sign up, and get 60 talk minutes a month on the free plan. Updates install themselves.</p>
+          <span class="download__eyebrow">{p.download.eyebrow}</span>
+          <h2 class="display">{p.download.title}</h2>
+          <p class="download__lede">{p.download.lede(freeMinutes)}</p>
           <div class="cta-row">
             <a class="btn-dark" href={links.download} data-download>
               <WindowsLogo size={26} color="var(--accent-300)" />
-              <span class="btn-dl__text"><b>Download for Windows</b><small class="mono">IlvolAI <span data-version data-sep=" "></span>installer</small></span>
+              <span class="btn-dl__text"><b>{p.hero.download}</b><small class="mono">{p.download.installerBefore}<span data-version data-sep=" "></span>{p.download.installerAfter}</small></span>
             </a>
             <MsStoreBadge />
           </div>
           <SendLink />
           <div class="mono download__reqs">
-            <span>Windows 10 or 11, 64-bit</span><span>Internet connection</span><span>Headset or mic</span><span>macOS: later</span>
+            {p.download.requirements.map((r) => <span>{r}</span>)}
           </div>
         </div>
       </section>
 
       <!-- FAQ -->
       <section id="faq" class="wrap faq-section">
-        <div class="section-head"><span class="eyebrow">FAQ</span><h2 class="display">Before you install</h2></div>
+        <div class="section-head"><span class="eyebrow">{p.faq.eyebrow}</span><h2 class="display">{p.faq.title}</h2></div>
         <div class="faq">
-          {faqs.map((q) => (
-            <div class="faq__item"><h3>{q.q}</h3><p class="card-text">{q.a}</p>{q.more && <p class="faq__more"><a href={q.more.href}>{q.more.label}</a></p>}</div>
+          {p.faq.items.map((q) => (
+            <div class="faq__item"><h3>{q.q}</h3><p class="card-text">{q.a}</p>{q.more && <p class="faq__more"><a href={privacy}>{q.more}</a></p>}</div>
           ))}
         </div>
       </section>
