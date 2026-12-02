@@ -19,7 +19,7 @@ const year = new Date().getFullYear();
             <p>{f.tagline}</p>
           </div>
           <div class="foot__cols">
-            <div class="foot__col"><b>{f.product}</b><a href={`${base}#features`}>{h.features}</a><a href={`${base}#plans`}>{h.plans}</a><a href={localizePath(links.guides, locale)}>{h.guides}</a><a href={`${base}#download`}>{h.download}</a></div>
+            <div class="foot__col"><b>{f.product}</b><a href={`${base}#features`}>{h.features}</a><a href={`${base}#plans`}>{h.plans}</a><a href={`${base}#team`}>{h.team}</a><a href={localizePath(links.guides, locale)}>{h.guides}</a><a href={`${base}#download`}>{h.download}</a></div>
             <div class="foot__col" id="contact"><b>{f.contact}</b><a href={`mailto:${contact.email}`}>{contact.email}</a><a href={`https://t.me/${contact.telegram}`} rel="noopener">Telegram @{contact.telegram}</a></div>
             <div class="foot__col"><b>{f.company}</b><a href={`${base}#faq`}>{h.faq}</a><a href={localizePath(links.privacy, locale)}>{f.privacy}</a><a href={localizePath(links.terms, locale)}>{f.terms}</a></div>
           </div>

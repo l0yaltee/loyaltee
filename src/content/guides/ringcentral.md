@@ -2,7 +2,7 @@
 title: Connect RingCentral to IlvolAI
 description: Let IlvolAI notice when you pick up and hang up a RingCentral call, so it records the call for you. Takes about 10 minutes, step by step.
 order: 1
-updated: 2026-11-05
+updated: 2026-12-02
 for: Dispatchers and your RingCentral admin
 hero: ./assets/ringcentral/hero.png
 heroAlt: The RingCentral and IlvolAI names over a sound wave
@@ -13,6 +13,9 @@ heroAlt: The RingCentral and IlvolAI names over a sound wave
 Once connected, IlvolAI sees when you **pick up** and **hang up** a RingCentral call, and starts and stops the recording for you. You no longer have to press the microphone button.
 
 IlvolAI only learns two things about a call: **when it starts and stops**, and **who is calling**: the caller's number, plus the caller ID name when RingCentral has one. It never receives the call audio from RingCentral. The audio is still captured on your own PC, like before.
+
+> [!NOTE] Which plans include it
+> The RingCentral integration comes with the **Pro**, **Max** and **Team** plans. On other plans, IlvolAI shows the plans that include it instead of the setup form. You can still capture any call with your mic or system audio.
 
 Each company connects through its own small **private RingCentral app**. Only your company's account can use it, so no one else gets access to your calls.
 

@@ -4,6 +4,18 @@
 // in as arguments so every language shows the same figures.
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const num = (n: number) => new Intl.NumberFormat('en').format(n);
+
+/** The Team section's figures (teamOffer in src/data/ilvol.ts), plus the plans that include RingCentral, already joined into a list. */
+export interface TeamFigures {
+  pricePerSeat: number; minSeats: number; minutesPerSeat: number; ringcentral: boolean;
+  total: number; pool: number; busy: number; quiet: number; busyOutgrowsPro: boolean;
+  proPrice: number; proMinutes: number; proTotal: number; proRingcentral: boolean;
+  rcPlans: string;
+}
+
+/** Where a FAQ answer's "more" link goes. */
+export type FaqLink = 'privacy' | 'team' | 'ringcentral';
 
 export const en = {
   common: {
@@ -57,6 +69,7 @@ export const en = {
       how: 'How it works',
       features: 'Features',
       plans: 'Plans',
+      team: 'Teams',
       guides: 'Guides',
       faq: 'FAQ',
       contact: 'Contact',
@@ -121,6 +134,7 @@ export const en = {
       historyBody: 'Every load you captured, searchable, with stats on lanes, equipment and rates.',
       teamTitle: 'Team console',
       teamBody: 'Add dispatchers, share one pool of talk minutes, and see who captured what.',
+      teamLink: 'How Team works',
       accentTitle: 'Your colour, your desk',
       accentBody: 'The app opens in IlvolAI violet. Switch the accent to any of eight presets or type your own hex.',
       accentAria: 'Accent colour',
@@ -153,7 +167,7 @@ export const en = {
       solo: { label: 'For you', note: 'One dispatcher' },
       team: { label: 'For teams', note: 'A dispatch office sharing one pool of minutes' },
       swipe: 'Swipe to see every plan →',
-      note: "Upgrade any time and pay the new plan's full price. A downgrade waits until the end of the period you already paid for.",
+      note: (minSeats: number) => `Upgrade any time and pay the new plan's full price. A downgrade waits until the end of the period you already paid for. Team is priced per seat, for at least ${minSeats} seats; the app shows your office's total before you pay.`,
       // "Questions before you choose? Write to <email> or message us on <Telegram>."
       contactBefore: 'Questions before you choose? Write to ',
       contactMiddle: ' or message us on ',
@@ -169,24 +183,79 @@ export const en = {
         free: { name: 'Free', tagline: 'Try IlvolAI', cta: 'Start free' },
         starter: { name: 'Starter', tagline: 'Solo dispatcher basics', cta: 'Choose Starter' },
         pro: { name: 'Pro', tagline: 'Full-time dispatcher', cta: 'Choose Pro' },
+        max: { name: 'Max', tagline: 'The busiest desk', cta: 'Choose Max' },
         payg: { name: 'Pay as you go', tagline: 'Only pay for what you use', cta: 'Top up' },
-        teamPro: { name: 'Team Pro', tagline: 'Dispatch teams of any size', cta: 'Choose Team Pro' },
+        teamPro: { name: 'Team', tagline: 'A dispatch office on one plan', cta: 'How Team works' },
         teamPayg: { name: 'Team PAYG', tagline: 'Flexible team billing', cta: 'Top up' },
       },
       features: {
-        minutesMonth: (n: number) => `${n} talk minutes / month`,
-        minutesSeatPooled: (n: number) => `${n} talk minutes per seat, pooled`,
+        minutesMonth: (n: number) => `${num(n)} talk minutes / month`,
+        minutesSeatShared: (n: number) => `${num(n)} talk minutes per seat, one shared pool`,
+        billedSeats: (n: number) => `Billed for ${n} seats or more`,
         allFields: (n: number) => `All ${n} load fields`,
         noCard: 'No card to start',
         noDailyLimit: 'No daily limit',
-        everyFeature: 'Every feature included',
+        ringCentral: 'RingCentral integration',
+        audioCapture: 'Mic and system audio capture',
         noCommitment: 'No monthly commitment',
-        packsFrom: (n: number) => `Packs from ${n} minutes, or any amount`,
+        topupFrom: (n: number) => `Top up from ${num(n)} minutes`,
+        topupAny: 'Top up any amount',
         neverExpire: 'Minutes never expire',
-        unlimitedMembers: 'Unlimited team members',
-        adminConsole: 'Admin console',
-        pooledBalance: 'One pooled balance',
+        adminConsole: 'Admin console: members, roles, usage',
+        officeBalance: 'One balance for the whole office',
+        upToMembers: (n: number) => `Up to ${num(n)} members`,
       },
+    },
+    team: {
+      eyebrow: 'Team',
+      title: 'One plan for the whole dispatch office.',
+      lede: (o: TeamFigures) => `Your dispatchers share one pool of talk minutes, the owner sees who used what, and the office pays one bill. ${num(o.pricePerSeat)} UZS a seat a month, for ${o.minSeats} seats or more${o.ringcentral ? ', RingCentral included' : ''}.`,
+      seatTitle: 'What a seat is',
+      seatBody: (o: TeamFigures) => `Every person in your organization: the owner, admins and dispatchers, plus anyone you have invited who has not joined yet. Each seat adds ${num(o.minutesPerSeat)} talk minutes a month to the pool.`,
+      minTitle: (o: TeamFigures) => `${o.minSeats} seats minimum`,
+      minBody: (o: TeamFigures) => `Team is billed for at least ${o.minSeats} seats, so the smallest Team bill is ${num(o.total)} UZS a month, with ${num(o.pool)} minutes in the pool. An office of five pays for five.`,
+      poolTitle: 'How the pool works',
+      poolBody: (o: TeamFigures) => `Whoever is on the phone spends from the one pool, so a busy dispatcher can talk well past ${num(o.minutesPerSeat)} minutes while a quieter one uses less. Someone who joins mid-month captures straight away from the same pool; the pool grows at your next payment.`,
+      consoleTitle: 'The admin console',
+      consoleItems: [
+        'Invite dispatchers and remove them',
+        'Make someone an admin',
+        'See the pool, and the loads each seat captured this month',
+        'Loads captured for the company stay with the company',
+      ],
+      rcTitle: 'RingCentral for every seat',
+      rcBody: 'Each dispatcher connects their own RingCentral login once. After that, the capture starts and stops with the call, and the caller is saved with the load.',
+      rcLink: 'Connect RingCentral',
+      billTitle: 'One bill',
+      billBody: "The office pays once a month, in so'm with Payme or Click. Nobody on the team needs a plan of their own.",
+      compareCaption: 'Pro for each dispatcher, or one Team plan',
+      compareWhat: 'What',
+      compareSolo: 'Pro, per dispatcher',
+      compareTeam: 'Team',
+      compare: (o: TeamFigures) => [
+        { what: 'Price', solo: `${num(o.proPrice)} UZS / month each`, team: `${num(o.pricePerSeat)} UZS / seat / month, ${o.minSeats} seats or more` },
+        { what: 'Talk minutes', solo: `${num(o.proMinutes)} each, and unused minutes stay with that person`, team: `${num(o.minutesPerSeat)} per seat, in one pool the whole office draws from` },
+        { what: 'A new dispatcher', solo: 'Buys a plan of their own', team: 'Covered the day they join, from the same pool' },
+        { what: 'Usage', solo: 'Each person sees their own minutes', team: 'The console shows the pool and what each seat used this month' },
+        { what: 'RingCentral', solo: o.proRingcentral ? 'Included' : 'Not included', team: o.ringcentral ? 'Included for every seat' : 'Not included' },
+        { what: 'Paying', solo: 'Every dispatcher pays for their own plan', team: 'One payment for the office, in so’m with Payme or Click' },
+      ],
+      exampleTitle: (o: TeamFigures) => `Example: a ${o.minSeats}-dispatcher office`,
+      exampleUnit: (o: TeamFigures) => `UZS / month · ${o.minSeats} seats × ${num(o.pricePerSeat)}`,
+      examplePool: 'talk minutes in one pool',
+      exampleBody: (o: TeamFigures) =>
+        `Say one dispatcher works the night board and talks ${num(o.busy)} minutes this month, and the other two ${num(o.quiet)} each. That fits.`
+        + (o.busyOutgrowsPro ? ` On ${o.minSeats} Pro plans (${num(o.proTotal)} UZS), the first would have stopped at ${num(o.proMinutes)}.` : ''),
+      startTitle: 'Start a team',
+      // "<Download IlvolAI> and sign up.", with the first part as a link.
+      startDownload: 'Download IlvolAI',
+      startDownloadAfter: ' and sign up.',
+      startSteps: [
+        'Create your organization in the app and invite your dispatchers.',
+        'Choose Team under Plans. The app shows the total for your seats before you pay.',
+      ],
+      // Followed by plans.contactMiddle and friends: "... Write to <email> or message us on <Telegram>."
+      contactBefore: 'Would rather set it up together? Write to ',
     },
     download: {
       eyebrow: 'Download',
@@ -200,7 +269,7 @@ export const en = {
     faq: {
       eyebrow: 'FAQ',
       title: 'Before you install',
-      // `more` links to the Privacy Policy. The answers about audio, retention and
+      // `more` links to the Privacy Policy unless `link` says otherwise. The answers about audio, retention and
       // access describe what the app does and match the Privacy Policy.
       items: [
         { q: 'Is recording the broker legal?', a: 'System audio capture may be subject to call-recording laws. You are responsible for ensuring all parties consent. Microphone capture, where you repeat the details yourself, avoids the question.' },
@@ -211,8 +280,13 @@ export const en = {
         { q: 'Who can read my transcripts?', a: 'Your account can read its own loads, and no other account can. If you use IlvolAI through a company, the company’s owners and admins can also see the loads captured for the company. To fill in the fields and score the call, the transcript text (not the audio) is sent to the language model service named in the Privacy Policy.', more: 'Privacy Policy, section 3' },
         { q: 'Can I fix a wrong field?', a: 'Yes. Every field is editable before you copy, and low-confidence fields are flagged so you know where to look.' },
         { q: 'Does it work on Mac?', a: 'Not yet. IlvolAI runs on Windows 10 and 11 today, and a macOS build is planned.' },
-        { q: 'Does my whole team need their own plan?', a: 'No. Team plans are bought once for your organization, priced per seat, and every dispatcher draws from one shared pool of talk minutes.' },
-      ] as { q: string; a: string; more?: string }[],
+      ] as { q: string; a: string; more?: string; link?: FaqLink }[],
+      // Shown after `items`; the answers quote the catalogue.
+      teamItems: (o: TeamFigures): { q: string; a: string; more?: string; link?: FaqLink }[] => [
+        { q: 'Does my whole team need their own plan?', a: `No. A Team plan is bought once for your organization, at ${num(o.pricePerSeat)} UZS a seat a month, for at least ${o.minSeats} seats. Every member, the owner included, is a seat, and everyone draws from one shared pool of ${num(o.minutesPerSeat)} talk minutes a seat.`, more: 'How Team works', link: 'team' },
+        { q: 'What happens when we add a dispatcher mid-month?', a: 'They can capture straight away, from the pool you already paid for. The pool grows at your next payment, which covers everyone in the organization then, invited people included.' },
+        { q: 'Which plans include RingCentral?', a: `${o.rcPlans}. On the other plans you can still capture a RingCentral call through system audio or your mic. What the integration adds is a capture that starts and stops with the call by itself, and the caller saved with the load.`, more: 'Connect RingCentral', link: 'ringcentral' },
+      ],
     },
   },
 

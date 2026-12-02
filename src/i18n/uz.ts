@@ -1,9 +1,10 @@
 // Uzbek (Latin script) text for both sites. Same shape as en.ts (the Dict type).
 // Uzbek Latin typography: o‘ and g‘ use U+2018 (‘), the tutuq belgisi uses U+2019 (’).
 
-import type { Dict } from './en';
+import type { Dict, FaqLink, TeamFigures } from './en';
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const num = (n: number) => new Intl.NumberFormat('uz').format(n);
 
 export const uz: Dict = {
   common: {
@@ -57,6 +58,7 @@ export const uz: Dict = {
       how: 'Qanday ishlaydi',
       features: 'Imkoniyatlar',
       plans: 'Tariflar',
+      team: 'Jamoalar',
       guides: 'Qo‘llanmalar',
       faq: 'Savol-javob',
       contact: 'Aloqa',
@@ -121,6 +123,7 @@ export const uz: Dict = {
       historyBody: 'Yozib olgan barcha yuklaringiz bir joyda, qidiruv bilan. Yo‘nalishlar, treyler turlari va stavkalar bo‘yicha statistika ham bor.',
       teamTitle: 'Jamoa konsoli',
       teamBody: 'Dispetcherlarni qo‘shing, umumiy daqiqalar zaxirasidan foydalaning va kim nimani yozib olganini ko‘ring.',
+      teamLink: 'Team qanday ishlaydi',
       accentTitle: 'Sizning rangingiz, sizning stolingiz',
       accentBody: 'Ilova IlvolAI binafsha rangida ochiladi. Sakkizta tayyor rangdan birini tanlang yoki o‘zingizning hex kodingizni kiriting.',
       accentAria: 'Aksent rangi',
@@ -151,7 +154,7 @@ export const uz: Dict = {
       solo: { label: 'Siz uchun', note: 'Bitta dispetcher' },
       team: { label: 'Jamoalar uchun', note: 'Bitta umumiy daqiqalar zaxirasidan foydalanadigan dispetcherlik ofisi' },
       swipe: 'Barcha tariflarni ko‘rish uchun suring →',
-      note: 'Istalgan vaqtda yuqoriroq tarifga o‘ting va yangi tarifning to‘liq narxini to‘lang. Pastroq tarifga o‘tish esa to‘lab qo‘yilgan davr tugagach kuchga kiradi.',
+      note: (minSeats: number) => `Istalgan vaqtda yuqoriroq tarifga o‘ting va yangi tarifning to‘liq narxini to‘lang. Pastroq tarifga o‘tish esa to‘lab qo‘yilgan davr tugagach kuchga kiradi. Team narxi o‘rin boshiga, kamida ${minSeats} ta o‘rin uchun hisoblanadi; ilova to‘lashdan oldin ofisingiz uchun umumiy summani ko‘rsatadi.`,
       // "Tanlashdan oldin savollaringiz bormi? <email> manziliga yozing yoki <Telegram> orqali xabar yuboring."
       contactBefore: 'Tanlashdan oldin savollaringiz bormi? ',
       contactMiddle: ' manziliga yozing yoki ',
@@ -167,24 +170,77 @@ export const uz: Dict = {
         free: { name: 'Bepul', tagline: 'IlvolAI’ni sinab ko‘ring', cta: 'Bepul boshlash' },
         starter: { name: 'Starter', tagline: 'Yakka dispetcher uchun asosiy imkoniyatlar', cta: 'Starter’ni tanlash' },
         pro: { name: 'Pro', tagline: 'To‘liq kun ishlaydigan dispetcher uchun', cta: 'Pro’ni tanlash' },
+        max: { name: 'Max', tagline: 'Eng band dispetcher uchun', cta: 'Max’ni tanlash' },
         payg: { name: 'Daqiqabay', tagline: 'Faqat foydalanganingiz uchun to‘laysiz', cta: 'Hisobni to‘ldirish' },
-        teamPro: { name: 'Team Pro', tagline: 'Har qanday hajmdagi dispetcherlik jamoalari uchun', cta: 'Team Pro’ni tanlash' },
+        teamPro: { name: 'Team', tagline: 'Butun dispetcherlik ofisi bitta tarifda', cta: 'Team qanday ishlaydi' },
         teamPayg: { name: 'Team PAYG', tagline: 'Jamoa uchun moslashuvchan to‘lov', cta: 'Hisobni to‘ldirish' },
       },
       features: {
-        minutesMonth: (n: number) => `Oyiga ${n} daqiqa suhbat`,
-        minutesSeatPooled: (n: number) => `Har bir o‘ringa ${n} daqiqa, umumiy zaxirada`,
+        minutesMonth: (n: number) => `Oyiga ${num(n)} daqiqa suhbat`,
+        minutesSeatShared: (n: number) => `Har bir o‘ringa ${num(n)} daqiqa, bitta umumiy zaxirada`,
+        billedSeats: (n: number) => `Kamida ${n} ta o‘rin uchun to‘lov`,
         allFields: (n: number) => `Barcha ${n} ta yuk maydoni`,
         noCard: 'Boshlash uchun karta shart emas',
         noDailyLimit: 'Kunlik limit yo‘q',
-        everyFeature: 'Barcha imkoniyatlar kiritilgan',
+        ringCentral: 'RingCentral integratsiyasi',
+        audioCapture: 'Mikrofon va tizim ovozini yozib olish',
         noCommitment: 'Oylik majburiyat yo‘q',
-        packsFrom: (n: number) => `${n} daqiqalik paketlar yoki istalgan summa`,
+        topupFrom: (n: number) => `${num(n)} daqiqadan boshlab to‘ldirish`,
+        topupAny: 'Istalgan summaga to‘ldirish',
         neverExpire: 'Daqiqalar hech qachon kuymaydi',
-        unlimitedMembers: 'Jamoa a’zolari soni cheklanmagan',
-        adminConsole: 'Admin konsoli',
-        pooledBalance: 'Yagona umumiy balans',
+        adminConsole: 'Admin konsoli: a’zolar, rollar, sarf',
+        officeBalance: 'Butun ofis uchun bitta balans',
+        upToMembers: (n: number) => `${num(n)} tagacha a’zo`,
       },
+    },
+    team: {
+      eyebrow: 'Team',
+      title: 'Butun dispetcherlik ofisi uchun bitta tarif.',
+      lede: (o: TeamFigures) => `Dispetcherlaringiz bitta umumiy daqiqalar zaxirasidan foydalanadi, egasi kim qancha sarflaganini ko‘radi, ofis esa bitta hisob to‘laydi. O‘rin boshiga oyiga ${num(o.pricePerSeat)} so‘m, kamida ${o.minSeats} ta o‘rin${o.ringcentral ? ', RingCentral kiritilgan' : ''}.`,
+      seatTitle: 'O‘rin nima',
+      seatBody: (o: TeamFigures) => `Tashkilotingizdagi har bir kishi: egasi, adminlar va dispetcherlar, shuningdek taklif qilingan, lekin hali qo‘shilmagan har kim. Har bir o‘rin zaxiraga oyiga ${num(o.minutesPerSeat)} daqiqa qo‘shadi.`,
+      minTitle: (o: TeamFigures) => `Kamida ${o.minSeats} ta o‘rin`,
+      minBody: (o: TeamFigures) => `Team kamida ${o.minSeats} ta o‘rin uchun hisoblanadi, shuning uchun eng kichik Team hisobi oyiga ${num(o.total)} so‘m, zaxirada ${num(o.pool)} daqiqa bilan. Besh kishilik ofis besh o‘rin uchun to‘laydi.`,
+      poolTitle: 'Zaxira qanday ishlaydi',
+      poolBody: (o: TeamFigures) => `Kim telefonda bo‘lsa, o‘sha bitta zaxiradan sarflaydi, shuning uchun band dispetcher ${num(o.minutesPerSeat)} daqiqadan ancha ko‘p gaplashishi mumkin, kamroq bandi esa kamroq sarflaydi. Oy o‘rtasida qo‘shilgan kishi darhol shu zaxiradan yozib olishni boshlaydi; zaxira keyingi to‘lovingizda kattalashadi.`,
+      consoleTitle: 'Admin konsoli',
+      consoleItems: [
+        'Dispetcherlarni taklif qilish va chiqarish',
+        'Kimnidir admin qilish',
+        'Zaxirani va har bir o‘rin shu oy yozib olgan yuklarni ko‘rish',
+        'Kompaniya uchun yozib olingan yuklar kompaniyada qoladi',
+      ],
+      rcTitle: 'Har bir o‘rin uchun RingCentral',
+      rcBody: 'Har bir dispetcher o‘z RingCentral loginini bir marta ulaydi. Shundan so‘ng yozish qo‘ng‘iroq bilan birga boshlanib, birga to‘xtaydi, qo‘ng‘iroq qiluvchi esa yuk bilan birga saqlanadi.',
+      rcLink: 'RingCentral’ni ulash',
+      billTitle: 'Bitta hisob',
+      billBody: 'Ofis oyiga bir marta, so‘mda, Payme yoki Click orqali to‘laydi. Jamoadagi hech kimga alohida tarif kerak emas.',
+      compareCaption: 'Har bir dispetcherga Pro yoki bitta Team tarifi',
+      compareWhat: 'Nima',
+      compareSolo: 'Pro, har bir dispetcherga',
+      compareTeam: 'Team',
+      compare: (o: TeamFigures) => [
+        { what: 'Narx', solo: `Har biriga oyiga ${num(o.proPrice)} so‘m`, team: `O‘rin boshiga oyiga ${num(o.pricePerSeat)} so‘m, kamida ${o.minSeats} ta o‘rin` },
+        { what: 'Suhbat daqiqalari', solo: `Har biriga ${num(o.proMinutes)}, ishlatilmagan daqiqalar o‘sha kishida qoladi`, team: `O‘rin boshiga ${num(o.minutesPerSeat)}, butun ofis foydalanadigan bitta zaxirada` },
+        { what: 'Yangi dispetcher', solo: 'O‘ziga alohida tarif sotib oladi', team: 'Qo‘shilgan kunidan o‘sha zaxira hisobidan ishlaydi' },
+        { what: 'Sarf', solo: 'Har kim faqat o‘z daqiqalarini ko‘radi', team: 'Konsol zaxirani va har bir o‘rin shu oy qancha sarflaganini ko‘rsatadi' },
+        { what: 'RingCentral', solo: o.proRingcentral ? 'Kiritilgan' : 'Kiritilmagan', team: o.ringcentral ? 'Har bir o‘rin uchun kiritilgan' : 'Kiritilmagan' },
+        { what: 'To‘lov', solo: 'Har bir dispetcher o‘z tarifini o‘zi to‘laydi', team: 'Ofis uchun bitta to‘lov, so‘mda, Payme yoki Click orqali' },
+      ],
+      exampleTitle: (o: TeamFigures) => `Misol: ${o.minSeats} dispetcherli ofis`,
+      exampleUnit: (o: TeamFigures) => `so‘m / oy · ${o.minSeats} o‘rin × ${num(o.pricePerSeat)}`,
+      examplePool: 'daqiqa bitta umumiy zaxirada',
+      exampleBody: (o: TeamFigures) =>
+        `Aytaylik, bir dispetcher tungi smenada ishlaydi va shu oy ${num(o.busy)} daqiqa gaplashadi, qolgan ikkitasi esa ${num(o.quiet)} daqiqadan. Bu sig‘adi.`
+        + (o.busyOutgrowsPro ? ` ${o.minSeats} ta Pro tarifida (${num(o.proTotal)} so‘m) birinchisi ${num(o.proMinutes)} daqiqada to‘xtab qolardi.` : ''),
+      startTitle: 'Jamoani boshlash',
+      startDownload: 'IlvolAI’ni yuklab oling',
+      startDownloadAfter: ' va ro‘yxatdan o‘ting.',
+      startSteps: [
+        'Ilovada tashkilotingizni yarating va dispetcherlaringizni taklif qiling.',
+        'Tariflar bo‘limida Team’ni tanlang. Ilova to‘lashdan oldin o‘rinlaringiz uchun umumiy summani ko‘rsatadi.',
+      ],
+      contactBefore: 'Birgalikda sozlashni xohlaysizmi? ',
     },
     download: {
       eyebrow: 'Yuklab olish',
@@ -209,8 +265,12 @@ export const uz: Dict = {
         { q: 'Transkriptlarimni kim o‘qiy oladi?', a: 'Hisobingiz faqat o‘z yuklarini ko‘ra oladi, boshqa hech bir hisob ularni ko‘ra olmaydi. IlvolAI’dan kompaniya orqali foydalansangiz, kompaniya uchun yozib olingan yuklarni kompaniya egalari va adminlari ham ko‘ra oladi. Maydonlarni to‘ldirish va qo‘ng‘iroqni baholash uchun transkript matni (ovoz emas) Maxfiylik siyosatida ko‘rsatilgan til modeli xizmatiga yuboriladi.', more: 'Maxfiylik siyosati, 3-bo‘lim' },
         { q: 'Noto‘g‘ri maydonni tuzata olamanmi?', a: 'Ha. Nusxalashdan oldin har bir maydonni tahrirlash mumkin. Ishonch past bo‘lgan maydonlar belgilanadi, shunda qayerga qarash kerakligini bilasiz.' },
         { q: 'Mac’da ishlaydimi?', a: 'Hozircha yo‘q. IlvolAI hozir Windows 10 va 11 da ishlaydi, macOS versiyasi rejalashtirilgan.' },
-        { q: 'Jamoamdagi har bir kishiga alohida tarif kerakmi?', a: 'Yo‘q. Jamoa tariflari tashkilotingiz uchun bir marta sotib olinadi, narxi o‘rin boshiga hisoblanadi va har bir dispetcher bitta umumiy daqiqalar zaxirasidan foydalanadi.' },
-      ] as { q: string; a: string; more?: string }[],
+      ] as { q: string; a: string; more?: string; link?: FaqLink }[],
+      teamItems: (o: TeamFigures): { q: string; a: string; more?: string; link?: FaqLink }[] => [
+        { q: 'Jamoamdagi har bir kishiga alohida tarif kerakmi?', a: `Yo‘q. Team tarifi tashkilotingiz uchun bir marta sotib olinadi: o‘rin boshiga oyiga ${num(o.pricePerSeat)} so‘m, kamida ${o.minSeats} ta o‘rin. Har bir a’zo, egasi ham, bitta o‘rin hisoblanadi va hamma o‘rin boshiga ${num(o.minutesPerSeat)} daqiqadan iborat bitta umumiy zaxiradan foydalanadi.`, more: 'Team qanday ishlaydi', link: 'team' },
+        { q: 'Oy o‘rtasida dispetcher qo‘shsak nima bo‘ladi?', a: 'U darhol, siz allaqachon to‘lagan zaxiradan yozib olishni boshlay oladi. Zaxira keyingi to‘lovingizda kattalashadi; o‘sha to‘lov tashkilotdagi barchani, taklif qilinganlarni ham qamrab oladi.' },
+        { q: 'Qaysi tariflarda RingCentral bor?', a: `${o.rcPlans}. Boshqa tariflarda ham RingCentral qo‘ng‘irog‘ini tizim ovozi yoki mikrofon orqali yozib olishingiz mumkin. Integratsiya qo‘shadigan narsa: yozish qo‘ng‘iroq bilan birga o‘zi boshlanib, o‘zi to‘xtaydi va qo‘ng‘iroq qiluvchi yuk bilan birga saqlanadi.`, more: 'RingCentral’ni ulash', link: 'ringcentral' },
+      ],
     },
   },
 

@@ -23,9 +23,10 @@ import displayFont from '@fontsource/big-shoulders-display/files/big-shoulders-d
 import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import {
   heroFields, heroMoreCount, confFields, fieldIds, fieldCount, team, accents, freeMinutes,
-  soloPlans, teamPlans, introBars, orbBars, bigBars, type Plan, type PlanFeature,
+  soloPlans, teamPlans, ringCentralPlans, teamOffer, introBars, orbBars, bigBars, type Plan, type PlanFeature,
 } from '../../../data/ilvol';
 import { localeStaticPaths, localizePath, formatNumber, localeInfo, t, type Locale } from '../../../i18n';
+import type { TeamFigures } from '../../../i18n/en';
 
 export const getStaticPaths = localeStaticPaths;
 
@@ -33,6 +34,14 @@ const { locale } = Astro.props as { locale: Locale };
 const d = t(locale);
 const p = d.ilvol;
 const privacy = localizePath(links.privacy, locale);
+const ringCentralGuide = localizePath(`${links.guides}/ringcentral`, locale);
+const faqLinks = { privacy, team: '#team', ringcentral: ringCentralGuide };
+// The Team section and its FAQ answers quote the catalogue through these figures.
+const tf: TeamFigures = {
+  ...teamOffer,
+  rcPlans: new Intl.ListFormat(localeInfo[locale].intl, { type: 'conjunction' }).format(ringCentralPlans.map((id) => p.plans.names[id].name)),
+};
+const faqItems = [...p.faq.items, ...p.faq.teamItems(tf)];
 
 // Both groups are shown, one under the other, so team plans are not hidden behind a tab.
 const planGroups: { id: 'solo' | 'team'; plans: Plan[] }[] = [
@@ -249,7 +258,7 @@ Equipment: Reefer · 43,000 lbs</pre>
           <article class="glass feat-card span2">
             <div class="avatars" aria-hidden="true">{team.map((t) => <span style={`background:${t.bg}${'fg' in t ? `;color:${t.fg}` : ''}`}>{t.i}</span>)}</div>
             <h3>{p.features.teamTitle}</h3>
-            <p>{p.features.teamBody}</p>
+            <p>{p.features.teamBody} <a href="#team">{p.features.teamLink}</a></p>
           </article>
           <article class="glass feat-card feat-card--row span4">
             <div>
@@ -338,15 +347,87 @@ Equipment: Reefer · 43,000 lbs</pre>
                       <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-400)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>{featureText(ft)}</li>
                     ))}
                   </ul>
-                  <a class="plan__cta" href="#download">{p.plans.names[plan.id].cta}</a>
+                  <a class="plan__cta" href={plan.href ?? '#download'}>{p.plans.names[plan.id].cta}</a>
                 </article>
               ))}
             </div>
             {g.plans.length > 1 && <p class="plans-hint" aria-hidden="true">{p.plans.swipe}</p>}
             </div>
           ))}
-          <p class="plans-note">{p.plans.note}</p>
+          <p class="plans-note">{p.plans.note(teamOffer.minSeats)}</p>
           <p class="plans-contact">{p.plans.contactBefore}<a href={`mailto:${contact.email}`}>{contact.email}</a>{p.plans.contactMiddle}<a href={`https://t.me/${contact.telegram}`} rel="noopener">{p.plans.contactTelegram}</a>{p.plans.contactAfter}</p>
+        </div>
+      </section>
+
+      <!-- TEAM (RON-141): what a Team plan is for, what a seat is, and what it costs an office. -->
+      <section id="team" class="wrap team" aria-labelledby="team-title">
+        <div class="team-head">
+          <div class="section-head">
+            <span class="eyebrow">{p.team.eyebrow}</span>
+            <h2 class="display h2" id="team-title">{p.team.title}</h2>
+          </div>
+          <p class="team-lede">{p.team.lede(tf)}</p>
+        </div>
+
+        <div class="team-grid">
+          <article class="glass team-card">
+            <h3>{p.team.seatTitle}</h3>
+            <p class="card-text">{p.team.seatBody(tf)}</p>
+          </article>
+          <article class="glass team-card">
+            <h3>{p.team.minTitle(tf)}</h3>
+            <p class="card-text">{p.team.minBody(tf)}</p>
+          </article>
+          <article class="glass team-card">
+            <h3>{p.team.poolTitle}</h3>
+            <p class="card-text">{p.team.poolBody(tf)}</p>
+          </article>
+          <article class="glass team-card">
+            <h3>{p.team.consoleTitle}</h3>
+            <ul class="team-list">
+              {p.team.consoleItems.map((item) => <li>{item}</li>)}
+            </ul>
+          </article>
+          {teamOffer.ringcentral && (
+            <article class="glass team-card">
+              <h3>{p.team.rcTitle}</h3>
+              <p class="card-text">{p.team.rcBody} <a href={ringCentralGuide}>{p.team.rcLink}</a></p>
+            </article>
+          )}
+          <article class="glass team-card">
+            <h3>{p.team.billTitle}</h3>
+            <p class="card-text">{p.team.billBody}</p>
+          </article>
+        </div>
+
+        <div class="team-row">
+          <div class="team-compare-wrap">
+            <table class="team-compare">
+              <caption>{p.team.compareCaption}</caption>
+              <thead><tr><th scope="col"><span class="sr-only">{p.team.compareWhat}</span></th><th scope="col">{p.team.compareSolo}</th><th scope="col">{p.team.compareTeam}</th></tr></thead>
+              <tbody>
+                {p.team.compare(tf).map((r) => (
+                  <tr><th scope="row">{r.what}</th><td>{r.solo}</td><td>{r.team}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <aside class="glass team-example" aria-labelledby="team-example-title">
+            <span class="eyebrow" id="team-example-title">{p.team.exampleTitle(tf)}</span>
+            <p class="team-example__price"><span class="display">{formatNumber(teamOffer.total, locale)}</span><small class="mono">{p.team.exampleUnit(tf)}</small></p>
+            <p class="team-example__pool"><b>{formatNumber(teamOffer.pool, locale)}</b> {p.team.examplePool}</p>
+            <p class="card-text">{p.team.exampleBody(tf)}</p>
+          </aside>
+        </div>
+
+        <div class="team-start">
+          <h3>{p.team.startTitle}</h3>
+          <ol>
+            <li><a href="#download">{p.team.startDownload}</a>{p.team.startDownloadAfter}</li>
+            {p.team.startSteps.map((step) => <li>{step}</li>)}
+          </ol>
+          <p class="plans-contact">{p.team.contactBefore}<a href={`mailto:${contact.email}`}>{contact.email}</a>{p.plans.contactMiddle}<a href={`https://t.me/${contact.telegram}`} rel="noopener">{p.plans.contactTelegram}</a>{p.plans.contactAfter}</p>
         </div>
       </section>
 
@@ -375,8 +456,8 @@ Equipment: Reefer · 43,000 lbs</pre>
       <section id="faq" class="wrap faq-section">
         <div class="section-head"><span class="eyebrow">{p.faq.eyebrow}</span><h2 class="display">{p.faq.title}</h2></div>
         <div class="faq">
-          {p.faq.items.map((q) => (
-            <div class="faq__item"><h3>{q.q}</h3><p class="card-text">{q.a}</p>{q.more && <p class="faq__more"><a href={privacy}>{q.more}</a></p>}</div>
+          {faqItems.map((q) => (
+            <div class="faq__item"><h3>{q.q}</h3><p class="card-text">{q.a}</p>{q.more && <p class="faq__more"><a href={faqLinks[q.link ?? 'privacy']}>{q.more}</a></p>}</div>
           ))}
         </div>
       </section>
