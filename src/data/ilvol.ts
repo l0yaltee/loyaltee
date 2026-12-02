@@ -88,18 +88,23 @@ export interface Plan {
   price: number;
   unit: PlanUnit;
   features: PlanFeature[];
-  popular?: boolean;
+  /**
+   * Drawn a little stronger, as the plan we point a newcomer to. Visual only:
+   * no "Most popular" or similar claim goes on a plan without numbers behind
+   * it (RON-105).
+   */
+  featured?: boolean;
 }
 
 export const soloPlans: Plan[] = [
   { id: 'free', price: 0, unit: 'forever', features: [['minutesMonth', freeMinutes], ['allFields', fieldCount], ['noCard']] },
   { id: 'starter', price: 49000, unit: 'month', features: [['minutesMonth', 250], ['noDailyLimit'], ['everyFeature']] },
-  { id: 'pro', price: 99000, unit: 'month', features: [['minutesMonth', 500], ['noDailyLimit'], ['everyFeature']], popular: true },
+  { id: 'pro', price: 99000, unit: 'month', features: [['minutesMonth', 500], ['noDailyLimit'], ['everyFeature']], featured: true },
   { id: 'payg', price: 250, unit: 'minute', features: [['noCommitment'], ['packsFrom', 30], ['neverExpire']] },
 ];
 
 export const teamPlans: Plan[] = [
-  { id: 'teamPro', price: 99000, unit: 'seatMonth', features: [['minutesSeatPooled', 500], ['noDailyLimit'], ['unlimitedMembers'], ['adminConsole']], popular: true },
+  { id: 'teamPro', price: 99000, unit: 'seatMonth', features: [['minutesSeatPooled', 500], ['noDailyLimit'], ['unlimitedMembers'], ['adminConsole']], featured: true },
   { id: 'teamPayg', price: 250, unit: 'minute', features: [['noCommitment'], ['pooledBalance'], ['unlimitedMembers']] },
 ];
 

@@ -1,0 +1,42 @@
+---
+// What dispatchers say, from src/data/socialProof.ts. Renders nothing at all
+// until there is approved material: an empty section is worse than none.
+// Quotes are shown in the words the author wrote, in every language; `lang`
+// on an entry marks the language they are in.
+import { publishedTestimonials, publishedLogos } from '../data/socialProof';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = t(locale).ilvol.proof;
+const hasAny = publishedTestimonials.length > 0 || publishedLogos.length > 0;
+---
+
+{hasAny && (
+  <section id="proof" class="wrap proof" aria-labelledby="proof-title">
+    <div class="section-head">
+      <span class="eyebrow">{s.eyebrow}</span>
+      <h2 class="display h2" id="proof-title">{s.title}</h2>
+    </div>
+    {publishedTestimonials.length > 0 && (
+      <div class="proof__quotes">
+        {publishedTestimonials.map((q) => (
+          <figure class="glass proof__quote">
+            <blockquote lang={q.lang}><p>{s.quoteOpen}{q.quote}{s.quoteClose}</p></blockquote>
+            <figcaption>{q.name}{q.company && <span>{q.company}</span>}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+    {publishedLogos.length > 0 && (
+      <ul class="proof__logos" aria-label={s.logosAria}>
+        {publishedLogos.map((l) => (
+          <li><img src={l.src} alt={l.name} loading="lazy" decoding="async" /></li>
+        ))}
+      </ul>
+    )}
+  </section>
+)}

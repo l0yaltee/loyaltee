@@ -70,6 +70,17 @@ The "Still stuck?" footer uses `contact.telegram` from `src/config.ts`.
 
 The images in `src/content/guides/assets/ringcentral/` (`01-register-app` ... `06-ilvolai-connected`, plus `hero`) are placeholders. Save the real screenshot under the **same file name** (PNG, about 1280px wide, 16:9 looks best) and nothing else needs to change. **Blur the Client ID, Client Secret and JWT first** (and phone numbers); never commit a screenshot that shows them.
 
+## Testimonials and social proof (RON-105)
+
+The ilvolAI page has a testimonial section (`src/components/Testimonials.astro`) that renders nothing until `src/data/socialProof.ts` has entries, so there is never an empty heading or a placeholder quote.
+
+- Quotes come only from the desktop app: a dispatcher ticks the separate "You may quote me" box when sending feedback, and staff approve it in Staff panel -> Feedback. "Copy for website" there copies the entry for `testimonials`, with the credit the author chose and the `consentId` it rests on. Paste it as is; never edit the words.
+- A quote is shown untranslated on the English, Uzbek and Russian pages; only the section heading around it is translated (`ilvol.proof` in `src/i18n/`). Set `lang` on the entry (`'uz'`, `'ru'`, `'en'`) to the language the quote is written in, so it is marked up correctly.
+- A logo goes in `customerLogos` (file in `public/customers/`) only when that consent also has "You may also show our company logo" ticked.
+- If someone withdraws, mark it withdrawn in the Staff panel and delete their entry here in the same day.
+- No loads-captured counter or customer count until there is a production aggregate that leaves out staff, test and demo accounts and has a written definition.
+- Plans carry no "Most popular" badge. `featured` only draws a plan a little stronger.
+
 ## Mobile
 
 The original designs were desktop canvases. On top of them:
