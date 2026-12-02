@@ -1,13 +1,17 @@
 ---
 // What dispatchers say, from src/data/socialProof.ts. Renders nothing at all
 // until there is approved material: an empty section is worse than none.
-// Quotes stay in the author's own words and language; only the heading is translated.
+// Quotes are shown in the words the author wrote, in every language; `lang`
+// on an entry marks the language they are in.
 import { publishedTestimonials, publishedLogos } from '../data/socialProof';
 import { t, type Locale } from '../i18n';
 
-const { locale } = Astro.props as { locale: Locale };
-const s = t(locale).ilvol.proof;
+interface Props {
+  locale: Locale;
+}
 
+const { locale } = Astro.props;
+const s = t(locale).ilvol.proof;
 const hasAny = publishedTestimonials.length > 0 || publishedLogos.length > 0;
 ---
 
@@ -19,16 +23,16 @@ const hasAny = publishedTestimonials.length > 0 || publishedLogos.length > 0;
     </div>
     {publishedTestimonials.length > 0 && (
       <div class="proof__quotes">
-        {publishedTestimonials.map((t) => (
+        {publishedTestimonials.map((q) => (
           <figure class="glass proof__quote">
-            <blockquote><p>“{t.quote}”</p></blockquote>
-            <figcaption>{t.name}{t.company && <span>{t.company}</span>}</figcaption>
+            <blockquote lang={q.lang}><p>{s.quoteOpen}{q.quote}{s.quoteClose}</p></blockquote>
+            <figcaption>{q.name}{q.company && <span>{q.company}</span>}</figcaption>
           </figure>
         ))}
       </div>
     )}
     {publishedLogos.length > 0 && (
-      <ul class="proof__logos" aria-label={s.logos}>
+      <ul class="proof__logos" aria-label={s.logosAria}>
         {publishedLogos.map((l) => (
           <li><img src={l.src} alt={l.name} loading="lazy" decoding="async" /></li>
         ))}

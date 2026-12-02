@@ -151,7 +151,9 @@ export const ru: Dict = {
     proof: {
       eyebrow: 'Из диспетчерской',
       title: 'Что говорят диспетчеры.',
-      logos: 'Диспетчерские, которые используют IlvolAI',
+      logosAria: 'Диспетчерские, которые работают с IlvolAI',
+      quoteOpen: '«',
+      quoteClose: '»',
     },
     plans: {
       eyebrow: 'Тарифы',

@@ -138,10 +138,14 @@ export const en = {
       lo: 'under 50% · ask again',
       aria: 'Load fields with their confidence',
     },
+    // Testimonials (components/Testimonials.astro). The quotes themselves stay in
+    // the words their authors wrote; only this frame is translated.
     proof: {
       eyebrow: 'From the desk',
       title: 'What dispatchers say.',
-      logos: 'Dispatch offices using IlvolAI',
+      logosAria: 'Dispatch offices using IlvolAI',
+      quoteOpen: '“',
+      quoteClose: '”',
     },
     plans: {
       eyebrow: 'Plans',

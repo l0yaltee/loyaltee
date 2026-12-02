@@ -139,9 +139,11 @@ export const uz: Dict = {
       aria: 'Ishonch darajasi ko‘rsatilgan yuk maydonlari',
     },
     proof: {
-      eyebrow: 'Dispetcherlardan',
+      eyebrow: 'Dispetcherlik stolidan',
       title: 'Dispetcherlar nima deydi.',
-      logos: 'IlvolAI’dan foydalanayotgan dispetcherlik ofislari',
+      logosAria: 'IlvolAI’dan foydalanayotgan dispetcherlik ofislari',
+      quoteOpen: '“',
+      quoteClose: '”',
     },
     plans: {
       eyebrow: 'Tariflar',

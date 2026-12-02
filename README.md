@@ -75,6 +75,7 @@ The images in `src/content/guides/assets/ringcentral/` (`01-register-app` ... `0
 The ilvolAI page has a testimonial section (`src/components/Testimonials.astro`) that renders nothing until `src/data/socialProof.ts` has entries, so there is never an empty heading or a placeholder quote.
 
 - Quotes come only from the desktop app: a dispatcher ticks the separate "You may quote me" box when sending feedback, and staff approve it in Staff panel -> Feedback. "Copy for website" there copies the entry for `testimonials`, with the credit the author chose and the `consentId` it rests on. Paste it as is; never edit the words.
+- A quote is shown untranslated on the English, Uzbek and Russian pages; only the section heading around it is translated (`ilvol.proof` in `src/i18n/`). Set `lang` on the entry (`'uz'`, `'ru'`, `'en'`) to the language the quote is written in, so it is marked up correctly.
 - A logo goes in `customerLogos` (file in `public/customers/`) only when that consent also has "You may also show our company logo" ticked.
 - If someone withdraws, mark it withdrawn in the Staff panel and delete their entry here in the same day.
 - No loads-captured counter or customer count until there is a production aggregate that leaves out staff, test and demo accounts and has a written definition.

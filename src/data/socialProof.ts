@@ -18,6 +18,12 @@
 export interface Testimonial {
   /** The author's words, exactly as approved. Never edited here. */
   quote: string;
+  /**
+   * The language the quote is written in (BCP 47, e.g. 'uz', 'ru', 'en'). Set
+   * as `lang` on the <blockquote>, since the quote is shown untranslated on
+   * every language's page. Leave it out only if unsure.
+   */
+  lang?: string;
   /** "A dispatcher" unless the author chose to be named. */
   name: string;
   /** Only when the author chose "My name and company". */
