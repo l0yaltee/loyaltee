@@ -23,7 +23,7 @@ import displayFont from '@fontsource/big-shoulders-display/files/big-shoulders-d
 import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import {
   heroFields, heroMoreCount, confFields, fieldIds, fieldCount, team, accents, freeMinutes,
-  soloPlans, teamPlans, teamFacts, ringCentralPlans, introBars, orbBars, bigBars, type Plan, type PlanFeature,
+  soloPlans, teamPlans, teamFacts, ringCentralPlans, proTrial, introBars, orbBars, bigBars, type Plan, type PlanFeature,
 } from '../../../data/ilvol';
 import { localeStaticPaths, localizePath, formatNumber, localeInfo, t, type Locale } from '../../../i18n';
 
@@ -36,7 +36,7 @@ const privacy = localizePath(links.privacy, locale);
 const rcGuide = localizePath(`${links.guides}/ringcentral`, locale);
 const tm = p.team;
 const office = teamFacts.office;
-const faqFacts = { team: teamFacts, ringCentralPlans: ringCentralPlans.map((id) => p.plans.names[id].name) };
+const faqFacts = { team: teamFacts, trial: proTrial, ringCentralPlans: ringCentralPlans.map((id) => p.plans.names[id].name) };
 const faqLinks = { team: '#team', ringcentral: rcGuide };
 
 // Both groups are shown, one under the other, so team plans are not hidden behind a tab.
@@ -331,6 +331,7 @@ Equipment: Reefer · 43,000 lbs</pre>
             </div>
           </div>
           {planGroups.map((g) => (
+            <>
             <div class="plans-group" id={`plans-${g.id}`} role="group" aria-labelledby={`plans-title-${g.id}`}>
             <h3 class="plans-group__title" id={`plans-title-${g.id}`}>{p.plans[g.id].label}<small>{p.plans[g.id].note}</small></h3>
             <div class="plans" style={`--cols:${g.plans.length}`}>
@@ -349,6 +350,20 @@ Equipment: Reefer · 43,000 lbs</pre>
             </div>
             {g.plans.length > 1 && <p class="plans-hint" aria-hidden="true">{p.plans.swipe}</p>}
             </div>
+            {/* The 14-day Pro trial (RON-140): under the plans it is for, before the team plans. */}
+            {g.id === 'solo' && (
+              <aside class="plans-trial" aria-labelledby="plans-trial-title">
+                <div class="plans-trial__head">
+                  <h3 class="plans-trial__title" id="plans-trial-title">{p.plans.trial.title(proTrial.days)}</h3>
+                  <p class="plans-trial__code">{p.plans.trial.code} <span class="mono">{proTrial.code}</span></p>
+                </div>
+                <p class="plans-trial__steps">{p.plans.trial.steps}</p>
+                <ul class="plans-trial__terms">
+                  {p.plans.trial.terms.map((term) => <li>{term}</li>)}
+                </ul>
+              </aside>
+            )}
+            </>
           ))}
           <p class="plans-note">{p.plans.note} {p.plans.teamNote(teamFacts.minSeats)}</p>
           <p class="plans-contact">{p.plans.contactBefore}<a href={`mailto:${contact.email}`}>{contact.email}</a>{p.plans.contactMiddle}<a href={`https://t.me/${contact.telegram}`} rel="noopener">{p.plans.contactTelegram}</a>{p.plans.contactAfter}</p>
