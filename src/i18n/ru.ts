@@ -1,6 +1,8 @@
 // Russian text for both sites. Same shape as en.ts (the Dict type), so a
 // missing key is a type error. Numbers come in as arguments, as in en.ts.
-import type { Dict, FaqLink, TeamFigures } from './en';
+import type { Dict } from './en';
+import type { TeamFacts } from '../data/ilvol';
+import { formatNumber } from './format';
 
 /** Russian plural form: 1 минута, 2 минуты, 5 минут (21 минута, 12 минут). */
 const plural = (n: number, one: string, few: string, many: string) => {
@@ -12,9 +14,11 @@ const plural = (n: number, one: string, few: string, many: string) => {
 };
 
 const fieldsWord = (n: number) => plural(n, 'поле', 'поля', 'полей');
-const minutesWord = (n: number) => plural(n, 'минута', 'минуты', 'минут');
 const seatsWord = (n: number) => plural(n, 'место', 'места', 'мест');
-const num = (n: number) => new Intl.NumberFormat('ru').format(n);
+const minutes = (n: number) => plural(n, 'минута', 'минуты', 'минут');
+const num = (n: number) => formatNumber(n, 'ru');
+/** "Pro, Max и Team". */
+const andList = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} и ${xs[xs.length - 1]}` : (xs[0] ?? ''));
 
 export const ru: Dict = {
   common: {
@@ -136,7 +140,7 @@ export const ru: Dict = {
       historyBody: 'Все записанные грузы с поиском и статистикой по направлениям, трейлерам и ставкам.',
       teamTitle: 'Консоль команды',
       teamBody: 'Добавляйте диспетчеров, делите общий пул минут и смотрите, кто что записал.',
-      teamLink: 'Как устроен Team',
+      teamMore: 'Как устроен Team',
       accentTitle: 'Ваш цвет, ваше рабочее место',
       accentBody: 'Приложение открывается в фиолетовом IlvolAI. Выберите любой из восьми готовых цветов или введите свой hex.',
       accentAria: 'Акцентный цвет',
@@ -166,7 +170,8 @@ export const ru: Dict = {
       solo: { label: 'Для вас', note: 'Один диспетчер' },
       team: { label: 'Для команд', note: 'Диспетчерская с общим пулом минут' },
       swipe: 'Листайте, чтобы увидеть все тарифы →',
-      note: (minSeats: number) => `Перейти на тариф выше можно в любой момент, оплатив его полную цену. Переход на тариф ниже сработает после окончания уже оплаченного периода. Team считается за место, минимум ${minSeats} ${seatsWord(minSeats)}; приложение покажет итог для вашего офиса до оплаты.`,
+      note: 'Перейти на тариф выше можно в любой момент, оплатив его полную цену. Переход на тариф ниже сработает после окончания уже оплаченного периода.',
+      teamNote: (minSeats: number) => `Team оплачивается за место, минимум за ${minSeats} ${seatsWord(minSeats)}; итог для вашего офиса приложение покажет до оплаты.`,
       // "Есть вопросы перед выбором? Пишите на <email> или в <Telegram>."
       contactBefore: 'Есть вопросы перед выбором? Пишите на ',
       contactMiddle: ' или в ',
@@ -188,72 +193,84 @@ export const ru: Dict = {
         teamPayg: { name: 'Team PAYG', tagline: 'Гибкая оплата для команды', cta: 'Пополнить' },
       },
       features: {
-        minutesMonth: (n: number) => `${num(n)} ${minutesWord(n)} разговора / месяц`,
-        minutesSeatShared: (n: number) => `${num(n)} ${minutesWord(n)} на место, один общий пул`,
-        // "от" takes the genitive: от 3 мест, от 1 места.
-        billedSeats: (n: number) => `Оплата от ${n} ${plural(n, 'места', 'мест', 'мест')}`,
+        minutesMonth: (n: number) => `${num(n)} ${minutes(n)} разговора / месяц`,
+        minutesSeatPool: (n: number) => `${num(n)} ${minutes(n)} на место, один общий пул`,
         allFields: (n: number) => `Все ${n} ${fieldsWord(n)} груза`,
         noCard: 'Без привязки карты',
         noDailyLimit: 'Без дневного лимита',
         ringCentral: 'Интеграция с RingCentral',
-        audioCapture: 'Запись с микрофона и системного звука',
+        micAndSystem: 'Запись с микрофона и системного звука',
         noCommitment: 'Без ежемесячных обязательств',
-        topupFrom: (n: number) => `Пополнение от ${num(n)} ${plural(n, 'минуты', 'минут', 'минут')}`,
-        topupAny: 'Пополнение на любую сумму',
+        // "от" takes the genitive: от 1 минуты, от 5 минут.
+        topUpFrom: (n: number) => `Пополнение от ${num(n)} ${plural(n, 'минуты', 'минут', 'минут')}`,
+        topUpAny: 'Пополнение на любую сумму',
         neverExpire: 'Минуты не сгорают',
+        billedForSeats: (n: number) => `Оплата минимум за ${n} ${seatsWord(n)}`,
         adminConsole: 'Консоль администратора: участники, роли, расход',
         officeBalance: 'Один баланс на весь офис',
+        // "до" takes the genitive: до 1 участника, до 5 участников.
         upToMembers: (n: number) => `До ${num(n)} ${plural(n, 'участника', 'участников', 'участников')}`,
       },
     },
     team: {
-      eyebrow: 'Team',
+      eyebrow: 'Командный тариф',
       title: 'Один тариф на всю диспетчерскую.',
-      lede: (o: TeamFigures) => `Диспетчеры берут минуты из одного общего пула, владелец видит, кто сколько потратил, а офис платит один счёт. ${num(o.pricePerSeat)} сум за место в месяц, от ${o.minSeats} ${plural(o.minSeats, 'места', 'мест', 'мест')}${o.ringcentral ? ', RingCentral включён' : ''}.`,
+      lede: (f: TeamFacts) => `Диспетчеры берут минуты из одного общего пула, владелец видит, кто сколько потратил, а офис платит по одному счёту. ${num(f.pricePerSeat)} сум за место в месяц, минимум ${f.minSeats} ${seatsWord(f.minSeats)}${f.ringcentral ? ', RingCentral включён' : ''}.`,
       seatTitle: 'Что такое место',
-      seatBody: (o: TeamFigures) => `Каждый человек в вашей организации: владелец, администраторы и диспетчеры, а также все приглашённые, кто ещё не присоединился. Каждое место добавляет в пул ${num(o.minutesPerSeat)} ${minutesWord(o.minutesPerSeat)} в месяц.`,
-      minTitle: (o: TeamFigures) => `Минимум ${o.minSeats} ${seatsWord(o.minSeats)}`,
-      minBody: (o: TeamFigures) => `Team оплачивается минимум за ${o.minSeats} ${seatsWord(o.minSeats)}, поэтому самый маленький счёт Team составляет ${num(o.total)} сум в месяц, с ${num(o.pool)} ${plural(o.pool, 'минутой', 'минутами', 'минутами')} в пуле. Офис из пяти человек платит за пять мест.`,
+      seatBody: (f: TeamFacts) => `Каждый человек в вашей организации: владелец, администраторы и диспетчеры, а также все, кого вы пригласили, но кто ещё не присоединился. Каждое место добавляет в пул ${num(f.minutesPerSeat)} ${plural(f.minutesPerSeat, 'минуту', 'минуты', 'минут')} разговора в месяц.`,
+      minTitle: (f: TeamFacts) => `Минимум ${f.minSeats} ${seatsWord(f.minSeats)}`,
+      minBody: (f: TeamFacts) => `Team оплачивается минимум за ${f.minSeats} ${seatsWord(f.minSeats)}, поэтому самый маленький счёт за Team составляет ${num(f.office.total)} сум в месяц, а в пуле ${num(f.office.pool)} ${minutes(f.office.pool)}. Офис из ${f.biggerOffice} ${plural(f.biggerOffice, 'человека', 'человек', 'человек')} платит за ${f.biggerOffice} ${seatsWord(f.biggerOffice)}.`,
       poolTitle: 'Как работает пул',
-      poolBody: (o: TeamFigures) => `Кто говорит по телефону, тот и тратит из общего пула, поэтому загруженный диспетчер может проговорить намного больше ${num(o.minutesPerSeat)} ${plural(o.minutesPerSeat, 'минуты', 'минут', 'минут')}, а менее загруженный потратит меньше. Кто присоединился в середине месяца, сразу записывает из того же пула; пул вырастет при следующей оплате.`,
+      poolBody: (f: TeamFacts) => `Кто на телефоне, тот и тратит из общего пула, поэтому загруженный диспетчер может наговорить намного больше ${num(f.minutesPerSeat)} ${plural(f.minutesPerSeat, 'минуты', 'минут', 'минут')}, а тот, у кого звонков меньше, потратит меньше. Кто присоединился в середине месяца, сразу записывает из того же пула; пул вырастет при следующей оплате.`,
       consoleTitle: 'Консоль администратора',
       consoleItems: [
-        'Приглашайте диспетчеров и удаляйте их',
-        'Назначайте администраторов',
-        'Смотрите пул и грузы, которые каждое место записало в этом месяце',
+        'Приглашать и удалять диспетчеров',
+        'Назначать администраторов',
+        'Видеть пул и грузы, которые каждое место записало за месяц',
         'Грузы, записанные для компании, остаются у компании',
       ],
       rcTitle: 'RingCentral для каждого места',
-      rcBody: 'Каждый диспетчер один раз подключает свой логин RingCentral. После этого запись начинается и заканчивается вместе со звонком, а звонящий сохраняется вместе с грузом.',
+      rcBody: 'Каждый диспетчер один раз подключает свой логин RingCentral. После этого запись сама начинается и заканчивается вместе со звонком, а звонящий сохраняется вместе с грузом.',
       rcLink: 'Подключить RingCentral',
       billTitle: 'Один счёт',
-      billBody: 'Офис платит раз в месяц, в сумах, через Payme или Click. Никому в команде не нужен свой тариф.',
+      billBody: 'Офис платит раз в месяц, в сумах через Payme или Click. Никому в команде не нужен собственный тариф.',
       compareCaption: 'Pro для каждого диспетчера или один тариф Team',
       compareWhat: 'Что',
-      compareSolo: 'Pro, на диспетчера',
+      compareSolo: 'Pro, на каждого диспетчера',
       compareTeam: 'Team',
-      compare: (o: TeamFigures) => [
-        { what: 'Цена', solo: `${num(o.proPrice)} сум в месяц на каждого`, team: `${num(o.pricePerSeat)} сум за место в месяц, от ${o.minSeats} ${plural(o.minSeats, 'места', 'мест', 'мест')}` },
-        { what: 'Минуты разговора', solo: `${num(o.proMinutes)} на каждого, неиспользованные минуты остаются у этого человека`, team: `${num(o.minutesPerSeat)} на место, в одном пуле на весь офис` },
-        { what: 'Новый диспетчер', solo: 'Покупает свой тариф', team: 'Работает с первого дня, из того же пула' },
+      compare: (f: TeamFacts) => [
+        { what: 'Цена', solo: `${num(f.pro.price)} сум в месяц с каждого`, team: `${num(f.pricePerSeat)} сум за место в месяц, минимум ${f.minSeats} ${seatsWord(f.minSeats)}` },
+        { what: 'Минуты разговора', solo: `${num(f.pro.minutes)} ${minutes(f.pro.minutes)} у каждого, неиспользованные остаются у этого человека`, team: `${num(f.minutesPerSeat)} ${minutes(f.minutesPerSeat)} на место, в одном пуле на весь офис` },
+        { what: 'Новый диспетчер', solo: 'Покупает собственный тариф', team: 'Работает с первого дня из того же пула' },
         { what: 'Расход', solo: 'Каждый видит только свои минуты', team: 'Консоль показывает пул и расход каждого места за месяц' },
-        { what: 'RingCentral', solo: o.proRingcentral ? 'Включён' : 'Не включён', team: o.ringcentral ? 'Включён для каждого места' : 'Не включён' },
-        { what: 'Оплата', solo: 'Каждый диспетчер платит за свой тариф', team: 'Один платёж за офис, в сумах, через Payme или Click' },
+        { what: 'RingCentral', solo: f.pro.ringcentral ? 'Включён' : 'Не включён', team: f.ringcentral ? 'Включён для каждого места' : 'Не включён' },
+        { what: 'Оплата', solo: 'Каждый диспетчер платит за свой тариф', team: 'Один платёж за весь офис, в сумах через Payme или Click' },
       ],
-      exampleTitle: (o: TeamFigures) => `Пример: офис из ${o.minSeats} ${plural(o.minSeats, 'диспетчера', 'диспетчеров', 'диспетчеров')}`,
-      exampleUnit: (o: TeamFigures) => `сум / месяц · ${o.minSeats} ${seatsWord(o.minSeats)} × ${num(o.pricePerSeat)}`,
-      examplePool: 'минут разговора в одном пуле',
-      exampleBody: (o: TeamFigures) =>
-        `Допустим, один диспетчер работает в ночную смену и за месяц говорит ${num(o.busy)} ${plural(o.busy, 'минуту', 'минуты', 'минут')}, а двое других по ${num(o.quiet)}. Всё помещается.`
-        + (o.busyOutgrowsPro ? ` На ${o.minSeats} тарифах Pro (${num(o.proTotal)} сум) первый остановился бы на ${num(o.proMinutes)} ${plural(o.proMinutes, 'минуте', 'минутах', 'минутах')}.` : ''),
-      startTitle: 'Как начать команду',
+      exampleTitle: (f: TeamFacts) => `Пример: офис на ${f.office.seats} ${seatsWord(f.office.seats)}`,
+      examplePer: (f: TeamFacts) => `сум / месяц · ${f.office.seats} ${seatsWord(f.office.seats)} × ${num(f.pricePerSeat)}`,
+      // "<b>2 250</b> минут разговора в одном пуле"
+      examplePool: (n: number) => ({ before: '', after: ` ${minutes(n)} разговора в одном пуле` }),
+      exampleBody: (f: TeamFacts) => {
+        const o = f.office;
+        const quiet = `${num(o.quiet)} ${plural(o.quiet, 'минуте', 'минуты', 'минут')}`;
+        const rest = o.others === 1
+          ? `, а второй ${num(o.quiet)} ${plural(o.quiet, 'минуту', 'минуты', 'минут')}`
+          : o.others > 1 ? `, а остальные ${o.others} ${plural(o.others, 'диспетчер', 'диспетчера', 'диспетчеров')} по ${quiet}` : '';
+        const vsPro = o.busyOutgrowsPro
+          ? ` С ${o.seats} ${plural(o.seats, 'тарифом', 'тарифами', 'тарифами')} Pro (${num(f.pro.total)} сум) первому хватило бы только ${num(f.pro.minutes)} ${plural(f.pro.minutes, 'минуты', 'минут', 'минут')}.`
+          : '';
+        return `Допустим, один диспетчер работает в ночную смену и за месяц наговаривает ${num(o.busy)} ${plural(o.busy, 'минуту', 'минуты', 'минут')}${rest}. Всё укладывается в пул.${vsPro}`;
+      },
+      startTitle: 'Как подключить команду',
+      // "<Скачайте IlvolAI> и зарегистрируйтесь."
       startDownload: 'Скачайте IlvolAI',
       startDownloadAfter: ' и зарегистрируйтесь.',
-      startSteps: [
-        'Создайте организацию в приложении и пригласите диспетчеров.',
-        'Выберите Team в разделе тарифов. Приложение покажет итог за ваши места до оплаты.',
-      ],
+      // The app is in English, so its menu names (Plans) stay in English.
+      startSteps: ['Создайте в приложении организацию и пригласите своих диспетчеров.', 'Выберите Team в разделе Plans. До оплаты приложение покажет итог за ваши места.'],
+      // "Хотите настроить вместе? Пишите на <email> или в <Telegram>."
       contactBefore: 'Хотите настроить вместе? Пишите на ',
+      contactMiddle: ' или в ',
+      contactAfter: '.',
     },
     download: {
       eyebrow: 'Скачать',
@@ -276,11 +293,11 @@ export const ru: Dict = {
         { q: 'Кто может читать мои расшифровки?', a: 'Ваши грузы видит только ваш аккаунт, и никакой другой. Если вы работаете в IlvolAI через компанию, грузы, записанные для компании, видят также её владельцы и администраторы. Чтобы заполнить поля и оценить звонок, текст расшифровки (не звук) отправляется в сервис языковой модели, указанный в Политике конфиденциальности.', more: 'Политика конфиденциальности, раздел 3' },
         { q: 'Можно ли исправить неверное поле?', a: 'Да. Любое поле можно изменить перед копированием, а поля с низкой уверенностью отмечены, чтобы вы знали, куда смотреть.' },
         { q: 'Работает ли на Mac?', a: 'Пока нет. Сейчас IlvolAI работает на Windows 10 и 11, версия для macOS в планах.' },
-      ],
-      teamItems: (o: TeamFigures): { q: string; a: string; more?: string; link?: FaqLink }[] => [
-        { q: 'Нужен ли каждому в команде свой тариф?', a: `Нет. Тариф Team покупается один раз на всю организацию: ${num(o.pricePerSeat)} сум за место в месяц, минимум ${o.minSeats} ${seatsWord(o.minSeats)}. Каждый участник, включая владельца, занимает место, и все берут минуты из одного общего пула, по ${num(o.minutesPerSeat)} минут на место.`, more: 'Как устроен Team', link: 'team' },
-        { q: 'Что будет, если добавить диспетчера в середине месяца?', a: 'Он сразу сможет записывать из пула, который вы уже оплатили. Пул вырастет при следующей оплате: она покроет всех, кто тогда будет в организации, включая приглашённых.' },
-        { q: 'В каких тарифах есть RingCentral?', a: `${o.rcPlans}. На других тарифах звонок RingCentral тоже можно записать через системный звук или микрофон. Интеграция добавляет запись, которая сама начинается и заканчивается вместе со звонком, и сохраняет звонящего вместе с грузом.`, more: 'Подключить RingCentral', link: 'ringcentral' },
+        { q: 'Нужен ли каждому в команде свой тариф?', a: (f) => `Нет. Тариф Team покупается один раз на всю организацию: ${num(f.team.pricePerSeat)} сум за место в месяц, минимум за ${f.team.minSeats} ${seatsWord(f.team.minSeats)}. Каждый участник, включая владельца, занимает место, и все берут минуты из одного общего пула, по ${num(f.team.minutesPerSeat)} ${plural(f.team.minutesPerSeat, 'минуте', 'минуты', 'минут')} на место.`, more: 'Как устроен Team', link: 'team' },
+        { q: 'Что будет, если добавить диспетчера в середине месяца?', a: 'Он сразу сможет записывать из пула, который вы уже оплатили. Пул вырастет при следующей оплате, и она покроет всех, кто тогда будет в организации, включая приглашённых.' },
+        { q: 'В каких тарифах есть RingCentral?', a: (f) => f.ringCentralPlans.length
+          ? `Интеграция есть в тарифах ${andList(f.ringCentralPlans)}. На остальных тарифах звонок из RingCentral тоже можно записать через системный звук или микрофон. Интеграция добавляет запись, которая сама начинается и заканчивается вместе со звонком, и сохраняет звонящего вместе с грузом.`
+          : 'Пока ни в одном. Звонок из RingCentral всё равно можно записать через системный звук или микрофон.', more: 'Подключить RingCentral', link: 'ringcentral' },
       ],
     },
   },

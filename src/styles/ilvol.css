@@ -73,7 +73,10 @@ h1, h2, h3, .display { overflow-wrap: break-word; }
    wordmark next to it is the link's name. */
 .wordmark__logo { width: 32px; height: 32px; border-radius: 8px; flex: none; margin-right: 10px; }
 .navlinks { display: flex; gap: 28px; font-size: 14px; font-weight: 500; }
-.navlinks a { color: var(--soft); }
+.navlinks a { color: var(--soft); white-space: nowrap; }
+/* With the Teams link, the Russian nav needs tighter gaps just above the menu breakpoint. */
+@media (max-width: 1400px) { .navlinks { gap: 16px; } }
+@media (max-width: 1300px) { .navlinks { gap: 10px; } }
 .navlinks a:hover { color: var(--fg); }
 .navlinks a[aria-current="page"] { color: var(--fg); }
 .header__actions { display: flex; align-items: center; gap: 4px; }

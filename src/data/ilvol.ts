@@ -1,7 +1,7 @@
 // Facts and figures for the ilvolAI product page. The words are in src/i18n/;
 // numbers live here once so every language shows the same plans and fields.
 
-import { catalogue, plan, type CataloguePlan } from './plans';
+import { catalogue, plan, type CataloguePlan, type CatalogueId } from './plans';
 
 export type FieldId =
   | 'driverLocation' | 'pickupLocation' | 'pickupDateTime' | 'pickupType' | 'pickupWindow' | 'stops'
@@ -72,34 +72,28 @@ export const team = [
 // Names are in the dictionaries (features.accentNames), in this order.
 export const accents = ['#995fff', '#10b981', '#14b8a6', '#0ea5e9', '#818cf8', '#f43f5e', '#f59e0b', '#94a3b8'] as const;
 
-// Prices, minutes, seat minimums and RingCentral come from the app's catalogue
-// (./plans), read at build time; the words for each plan are in the dictionaries
-// (plans.names, plans.features). Every plan the app offers needs an id here, and
-// the build fails until it has one.
-const planIds = {
-  free: 'free', starter: 'starter', pro: 'pro', max: 'max', payg: 'payg', team_pro: 'teamPro', team_payg: 'teamPayg',
-} as const;
-type CatalogueId = keyof typeof planIds;
-export type PlanId = (typeof planIds)[CatalogueId];
-
-for (const c of catalogue) {
-  if (!(c.plan in planIds)) throw new Error(`The app offers a plan this page has no words for: "${c.plan}". Add it to planIds in src/data/ilvol.ts and to plans.names in src/i18n/.`);
-}
+// Plans: every number comes from the app's catalogue (./plans); the words are
+// in the dictionaries (ilvol.plans and ilvol.team).
 
 /** Talk minutes a month on the free plan, quoted in the hero and the download section too. */
 export const freeMinutes = plan('free').monthly_minutes ?? 0;
 
+export type PlanId = 'free' | 'starter' | 'pro' | 'max' | 'payg' | 'teamPro' | 'teamPayg';
+/** The dictionaries' key (plans.names) for each catalogue id. */
+const planId: Record<CatalogueId, PlanId> = {
+  free: 'free', starter: 'starter', pro: 'pro', max: 'max', payg: 'payg', team_pro: 'teamPro', team_payg: 'teamPayg',
+};
 export type PlanUnit = 'forever' | 'month' | 'minute' | 'seatMonth';
 /** A feature line: a key of plans.features in the dictionaries, with its number if it takes one. */
 export type PlanFeature = [
-  key: 'minutesMonth' | 'minutesSeatShared' | 'billedSeats' | 'allFields' | 'noCard' | 'noDailyLimit' | 'ringCentral' | 'audioCapture'
-    | 'noCommitment' | 'topupFrom' | 'topupAny' | 'neverExpire' | 'adminConsole' | 'officeBalance' | 'upToMembers',
+  key: 'minutesMonth' | 'minutesSeatPool' | 'allFields' | 'noCard' | 'noDailyLimit' | 'ringCentral' | 'micAndSystem'
+    | 'noCommitment' | 'topUpFrom' | 'topUpAny' | 'neverExpire' | 'billedForSeats' | 'adminConsole' | 'officeBalance' | 'upToMembers',
   n?: number,
 ];
 
 export interface Plan {
   id: PlanId;
-  /** In so'm. */
+  /** In so'm: a month (per seat on Team), or a minute on pay as you go. */
   price: number;
   unit: PlanUnit;
   features: PlanFeature[];
@@ -113,66 +107,86 @@ export interface Plan {
   featured?: boolean;
 }
 
-const capture = (p: CataloguePlan): PlanFeature => (p.ringcentral ? ['ringCentral'] : ['audioCapture']);
-const members = (p: CataloguePlan): PlanFeature[] => (p.max_members ? [['upToMembers', p.max_members]] : []);
+const capture = (p: CataloguePlan): PlanFeature => (p.ringcentral ? ['ringCentral'] : ['micAndSystem']);
+const memberCap = (p: CataloguePlan): PlanFeature[] => (p.max_members ? [['upToMembers', p.max_members]] : []);
+const monthly = (p: CataloguePlan): PlanFeature[] => [['minutesMonth', p.monthly_minutes ?? 0], ['noDailyLimit'], capture(p)];
 
-// In this order, skipping anything the app has stopped selling.
-const planCards: Record<CatalogueId, (p: CataloguePlan) => Omit<Plan, 'id' | 'price' | 'unit'>> = {
-  free: (p) => ({ features: [['minutesMonth', p.monthly_minutes ?? 0], ['allFields', fieldCount], ['noCard']] }),
-  starter: (p) => ({ features: [['minutesMonth', p.monthly_minutes ?? 0], ['noDailyLimit'], capture(p)] }),
-  pro: (p) => ({ features: [['minutesMonth', p.monthly_minutes ?? 0], ['noDailyLimit'], capture(p)], featured: true }),
-  max: (p) => ({ features: [['minutesMonth', p.monthly_minutes ?? 0], ['noDailyLimit'], capture(p)] }),
-  payg: (p) => ({ features: [['noCommitment'], p.min_topup_minutes ? ['topupFrom', p.min_topup_minutes] : ['topupAny'], ['neverExpire']] }),
-  team_pro: (p) => ({
-    features: [['minutesSeatShared', p.monthly_minutes ?? 0], ['billedSeats', p.min_seats], ['adminConsole'], ...(p.ringcentral ? [['ringCentral'] as PlanFeature] : []), ...members(p)],
-    href: '#team',
-    featured: true,
-  }),
-  team_payg: (p) => ({ features: [['noCommitment'], ['officeBalance'], ['adminConsole'], ...members(p)] }),
+const cardFeatures: Record<CatalogueId, (p: CataloguePlan) => PlanFeature[]> = {
+  free: (p) => [['minutesMonth', p.monthly_minutes ?? 0], ['allFields', fieldCount], ['noCard']],
+  starter: monthly,
+  pro: monthly,
+  max: monthly,
+  payg: (p) => [['noCommitment'], p.min_topup_minutes ? ['topUpFrom', p.min_topup_minutes] : ['topUpAny'], ['neverExpire']],
+  team_pro: (p) => [
+    ['minutesSeatPool', p.monthly_minutes ?? 0],
+    ['billedForSeats', p.min_seats],
+    ['adminConsole'],
+    ...(p.ringcentral ? [['ringCentral'] as PlanFeature] : []),
+    ...memberCap(p),
+  ],
+  team_payg: (p) => [['noCommitment'], ['officeBalance'], ['adminConsole'], ...memberCap(p)],
 };
+const featured: CatalogueId[] = ['pro', 'team_pro'];
+const hrefs: Partial<Record<CatalogueId, string>> = { team_pro: '#team' };
 
-function card(id: CatalogueId): Plan {
-  const p = plan(id);
-  const payg = p.payg_rate_uzs != null;
+function card(p: CataloguePlan): Plan {
+  const payg = p.payg_rate_uzs !== null;
   return {
-    id: planIds[id],
+    id: planId[p.plan],
     price: payg ? p.payg_rate_uzs! : p.price_uzs,
     unit: payg ? 'minute' : p.price_uzs === 0 ? 'forever' : p.team ? 'seatMonth' : 'month',
-    ...planCards[id](p),
+    features: cardFeatures[p.plan](p),
+    href: hrefs[p.plan],
+    featured: featured.includes(p.plan),
   };
 }
 
-const offered = (Object.keys(planCards) as CatalogueId[]).filter((id) => catalogue.some((c) => c.plan === id));
-export const soloPlans: Plan[] = offered.filter((id) => !plan(id).team).map(card);
-export const teamPlans: Plan[] = offered.filter((id) => plan(id).team).map(card);
-/** The offered plans that include the RingCentral integration, in card order. */
-export const ringCentralPlans: PlanId[] = offered.filter((id) => plan(id).ringcentral).map((id) => planIds[id]);
+export const soloPlans: Plan[] = catalogue.filter((p) => !p.team).map(card);
+export const teamPlans: Plan[] = catalogue.filter((p) => p.team).map(card);
 
-// The Team section (RON-141). Every figure is worked out from the catalogue.
+/** The plans (dictionary ids) that include the RingCentral integration, in page order. */
+export const ringCentralPlans: PlanId[] = catalogue.filter((p) => p.ringcentral).map((p) => planId[p.plan]);
+
+/** The figures behind the Team section (RON-141) and the Team FAQ answers. */
+export interface TeamFacts {
+  pricePerSeat: number;
+  minSeats: number;
+  minutesPerSeat: number;
+  ringcentral: boolean;
+  /** An office a little over the minimum, to show that every seat is billed. */
+  biggerOffice: number;
+  /** The smallest Team office, and how its pool could be shared. */
+  office: { seats: number; total: number; pool: number; busy: number; others: number; quiet: number; busyOutgrowsPro: boolean };
+  /** Individual Pro, for the side-by-side. `total` is Pro for every seat of the office. */
+  pro: { price: number; minutes: number; ringcentral: boolean; total: number };
+}
+
 const teamPro = plan('team_pro');
 const pro = plan('pro');
-const officeSeats = teamPro.min_seats;
-const officePool = (teamPro.monthly_minutes ?? 0) * officeSeats;
+const seats = teamPro.min_seats;
+const pool = (teamPro.monthly_minutes ?? 0) * seats;
+const others = seats - 1;
 // One busy dispatcher and the rest quieter, in round numbers that fill the pool.
-const busy = Math.floor(officePool / 2 / 50) * 50;
-const quiet = Math.floor((officePool - busy) / Math.max(1, officeSeats - 1));
+const busy = others > 0 ? Math.floor(pool / 2 / 50) * 50 : pool;
+const quiet = others > 0 ? Math.floor((pool - busy) / others) : 0;
 
-export const teamOffer = {
+export const teamFacts: TeamFacts = {
   pricePerSeat: teamPro.price_uzs,
-  minSeats: officeSeats,
+  minSeats: seats,
   minutesPerSeat: teamPro.monthly_minutes ?? 0,
   ringcentral: teamPro.ringcentral,
-  // The example office: the smallest Team bill.
-  total: teamPro.price_uzs * officeSeats,
-  pool: officePool,
-  busy,
-  quiet,
-  // Only worth saying when it is true at the current numbers.
-  busyOutgrowsPro: pro.monthly_minutes != null && busy > pro.monthly_minutes,
-  proPrice: pro.price_uzs,
-  proMinutes: pro.monthly_minutes ?? 0,
-  proTotal: pro.price_uzs * officeSeats,
-  proRingcentral: pro.ringcentral,
+  biggerOffice: seats + 2,
+  office: {
+    seats,
+    total: teamPro.price_uzs * seats,
+    pool,
+    busy,
+    others,
+    quiet,
+    // Only said when it is true at the current numbers.
+    busyOutgrowsPro: pro.monthly_minutes !== null && busy > pro.monthly_minutes,
+  },
+  pro: { price: pro.price_uzs, minutes: pro.monthly_minutes ?? 0, ringcentral: pro.ringcentral, total: pro.price_uzs * seats },
 };
 
 const heights = [0.35, 0.6, 0.9, 0.55, 1, 0.7, 0.95, 0.5, 0.8, 0.45, 0.65, 0.3, 0.5];

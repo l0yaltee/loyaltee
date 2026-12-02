@@ -28,7 +28,6 @@ Node 22+ and pnpm 11.
 - `src/config.ts` — links and contact details shared by both pages: installer download URL, Microsoft Store URL, privacy/terms, email, Telegram, phone. **Edit these first.**
 - `src/i18n/` — every word on both sites, one file per language (`en.ts`, `uz.ts`, `ru.ts`). See [Languages](#languages).
 - `src/data/` — the numbers and visuals behind the pages (plan prices and minutes, field list, colours…), shared by every language.
-- Plan prices, minutes, the Team seat minimum and which plans include RingCentral are **not** in this repo. `src/data/plans.ts` reads them at build time from the app's public catalogue (`https://api.loyaltee.uz/functions/v1/plans`, served from `plan_limits` in l0yaltee/ilvol), and the build fails if it cannot. After a price change in the app, rebuild the site. Each plan the app offers needs an id in `planIds` (`src/data/ilvol.ts`) and its words in `plans.names` in every dictionary; a plan without them also fails the build.
 - `src/pages/` — one file per page. Interactive bits (plan tabs, flow stops) are small inline scripts; there's no client framework.
 - The download buttons look up the newest published release (`releaseManifest` in `src/config.ts`) in the browser and take the version label and installer link from it, so a release needs no change here.
 - `src/content/legal/` — the Privacy Policy and Terms of Service, rendered at `/ilvol/privacy` and `/ilvol/terms`. The text is the published wording; change it only on purpose.
@@ -39,7 +38,7 @@ Node 22+ and pnpm 11.
 
 English, Uzbek (Latin) and Russian. English keeps the unprefixed URLs; the others live under `/uz/` and `/ru/`. Pages are in `src/pages/[...locale]/`, generated once per language.
 
-- **Text:** `src/i18n/en.ts` defines every string and its shape (`Dict`); `uz.ts` and `ru.ts` must match it, so a missing translation fails `pnpm build` instead of showing a blank. Change the wording in all three files together. Plan prices, minutes and the field count come from `src/data/ilvol.ts` (prices and minutes from the app's catalogue, see above) and are passed into the sentences, so they cannot disagree between languages.
+- **Text:** `src/i18n/en.ts` defines every string and its shape (`Dict`); `uz.ts` and `ru.ts` must match it, so a missing translation fails `pnpm build` instead of showing a blank. Change the wording in all three files together. Plan prices, minutes and the field count come from `src/data/ilvol.ts` and are passed into the sentences, so they cannot disagree between languages.
 - **Switcher:** EN / UZ / RU in the header (in the menu on mobile). The pick is saved in `localStorage` (`site-lang`). An English page sends a visitor who picked Uzbek or Russian, or whose browser asks for one of them on a first visit, to the same page in that language. Links inside a language stay in it.
 - **Guides:** a translation is `src/content/guides/<lang>/<slug>.md` with image paths one level up (`../assets/<slug>/...`). The IlvolAI app and RingCentral are in English, so button and menu names stay in English, in bold.
 - **Legal texts:** English only for now. `/uz/ilvol/privacy` and friends show the English text under a note saying so. Add a reviewed translation as `src/content/legal/<lang>/<doc>.md` and it replaces the note.
@@ -82,6 +81,16 @@ The ilvolAI page has a testimonial section (`src/components/Testimonials.astro`)
 - No loads-captured counter or customer count until there is a production aggregate that leaves out staff, test and demo accounts and has a written definition.
 - Plans carry no "Most popular" badge. `featured` only draws a plan a little stronger.
 
+## Plans and prices
+
+Plan prices, minutes, the Team seat minimum and which plans include RingCentral are not typed into this repo by hand. `src/data/plans.ts` reads them at build time from the app's public catalogue, `https://api.loyaltee.uz/functions/v1/plans` (served from `plan_limits` in l0yaltee/ilvol), so after a price change in the app, rebuild the site. The words on each plan card and in the Team section are in `src/i18n/` (`ilvol.plans`, `ilvol.team`), with the numbers passed in.
+
+- **If the catalogue cannot be used** (no answer within 10 seconds, an error status such as today's 401, a row with a missing or wrong field, or a plan the page shows is missing), the build prints a `[plans]` warning and uses `src/data/plans.snapshot.json`, a copy of the catalogue kept in the repo. So a build never fails because the API is down, but it can show old prices; watch for the warning.
+- **`PLANS_STRICT=1`** turns that warning into a build error, for a deploy that must not publish prices it could not confirm: `PLANS_STRICT=1 pnpm build`, or set it in the host's environment variables.
+- **Refreshing the snapshot:** it has the same shape as the endpoint's answer, so `curl -s https://api.loyaltee.uz/functions/v1/plans > src/data/plans.snapshot.json` (once the endpoint is public) and commit it. A broken snapshot fails the build.
+- **A new plan in the app** that the site has no words for is left off the page with a warning. To show it, add its id to `usedPlans` in `src/data/plans.ts`, its card in `src/data/ilvol.ts`, and its name in all three dictionaries.
+- The plan list in the RingCentral guide (`src/content/guides/ringcentral.md` and its `uz/` and `ru/` copies) names Pro, Max and Team by hand; keep it in step with the catalogue.
+
 ## Mobile
 
 The original designs were desktop canvases. On top of them:
@@ -101,4 +110,3 @@ The original designs were desktop canvases. On top of them:
 ## Still to fill in
 
 - `contact.phone` — hidden until set.
-- The plan list on the RingCentral guides (`src/content/guides/ringcentral.md` and its `uz/`, `ru/` translations) names Pro, Max and Team by hand; keep it in step with the catalogue.

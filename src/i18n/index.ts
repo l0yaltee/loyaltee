@@ -48,7 +48,7 @@ export const localeParam = (locale: Locale) => (locale === defaultLocale ? undef
 /** getStaticPaths for a page that exists once per language. */
 export const localeStaticPaths = () => locales.map((locale) => ({ params: { locale: localeParam(locale) }, props: { locale } }));
 
-export const formatNumber = (n: number, locale: Locale) => new Intl.NumberFormat(localeInfo[locale].intl).format(n);
+export { formatNumber } from './format';
 
 /**
  * Collection entries for one language. Translations sit in a subfolder named
