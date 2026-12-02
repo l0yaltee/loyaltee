@@ -194,7 +194,8 @@ export const teamFacts: TeamFacts = {
 // so `code` must be the shared code that is active there. Rotating it there
 // means changing it here too; the old one stops working the moment it is revoked.
 // The copy is in src/i18n (ilvol.plans.trial and the FAQ).
-export const proTrial = { code: 'ILVOL14', days: 14 };
+export interface ProTrial { code: string; days: number }
+export const proTrial: ProTrial = { code: 'ILVOL14', days: 14 };
 
 const heights = [0.35, 0.6, 0.9, 0.55, 1, 0.7, 0.95, 0.5, 0.8, 0.45, 0.65, 0.3, 0.5];
 export const introBars = heights.map((h, i) => ({ h, d: (0.04 + i * 0.02).toFixed(3) }));
