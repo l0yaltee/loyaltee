@@ -1,0 +1,38 @@
+---
+// What dispatchers say, from src/data/socialProof.ts. Renders nothing at all
+// until there is approved material: an empty section is worse than none.
+// Quotes stay in the author's own words and language; only the heading is translated.
+import { publishedTestimonials, publishedLogos } from '../data/socialProof';
+import { t, type Locale } from '../i18n';
+
+const { locale } = Astro.props as { locale: Locale };
+const s = t(locale).ilvol.proof;
+
+const hasAny = publishedTestimonials.length > 0 || publishedLogos.length > 0;
+---
+
+{hasAny && (
+  <section id="proof" class="wrap proof" aria-labelledby="proof-title">
+    <div class="section-head">
+      <span class="eyebrow">{s.eyebrow}</span>
+      <h2 class="display h2" id="proof-title">{s.title}</h2>
+    </div>
+    {publishedTestimonials.length > 0 && (
+      <div class="proof__quotes">
+        {publishedTestimonials.map((t) => (
+          <figure class="glass proof__quote">
+            <blockquote><p>“{t.quote}”</p></blockquote>
+            <figcaption>{t.name}{t.company && <span>{t.company}</span>}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+    {publishedLogos.length > 0 && (
+      <ul class="proof__logos" aria-label={s.logos}>
+        {publishedLogos.map((l) => (
+          <li><img src={l.src} alt={l.name} loading="lazy" decoding="async" /></li>
+        ))}
+      </ul>
+    )}
+  </section>
+)}

@@ -138,12 +138,16 @@ export const en = {
       lo: 'under 50% · ask again',
       aria: 'Load fields with their confidence',
     },
+    proof: {
+      eyebrow: 'From the desk',
+      title: 'What dispatchers say.',
+      logos: 'Dispatch offices using IlvolAI',
+    },
     plans: {
       eyebrow: 'Plans',
       title: "Priced in so'm. Counted in minutes.",
       solo: { label: 'For you', note: 'One dispatcher' },
       team: { label: 'For teams', note: 'A dispatch office sharing one pool of minutes' },
-      popular: 'Most popular',
       swipe: 'Swipe to see every plan →',
       note: "Upgrade any time and pay the new plan's full price. A downgrade waits until the end of the period you already paid for.",
       // "Questions before you choose? Write to <email> or message us on <Telegram>."

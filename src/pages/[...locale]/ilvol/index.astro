@@ -17,6 +17,7 @@ import MsStoreBadge from '../../../components/MsStoreBadge.astro';
 import IlvolHeader from '../../../components/IlvolHeader.astro';
 import IlvolFooter from '../../../components/IlvolFooter.astro';
 import SendLink from '../../../components/SendLink.astro';
+import Testimonials from '../../../components/Testimonials.astro';
 import { links, contact, releaseManifest, ilvolIcons } from '../../../config';
 import displayFont from '@fontsource/big-shoulders-display/files/big-shoulders-display-latin-800-normal.woff2?url';
 import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
@@ -312,6 +313,9 @@ Equipment: Reefer · 43,000 lbs</pre>
         </div>
       </section>
 
+      <!-- SOCIAL PROOF: absent until there is approved material (src/data/socialProof.ts) -->
+      <Testimonials locale={locale} />
+
       <!-- PLANS -->
       <section id="plans" class="plans-section">
         <div class="wrap">
@@ -326,8 +330,7 @@ Equipment: Reefer · 43,000 lbs</pre>
             <h3 class="plans-group__title" id={`plans-title-${g.id}`}>{p.plans[g.id].label}<small>{p.plans[g.id].note}</small></h3>
             <div class="plans" style={`--cols:${g.plans.length}`}>
               {g.plans.map((plan) => (
-                <article class:list={['plan', { 'plan--popular': plan.popular }]}>
-                  {plan.popular && <span class="plan__badge">{p.plans.popular}</span>}
+                <article class:list={['plan', { 'plan--featured': plan.featured }]}>
                   <div class="plan__name"><span class="display">{p.plans.names[plan.id].name}</span><small>{p.plans.names[plan.id].tagline}</small></div>
                   <div class="plan__price"><span class="display">{formatNumber(plan.price, locale)}</span><small class="mono">{p.plans.units[plan.unit]}</small></div>
                   <ul>

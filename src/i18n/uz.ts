@@ -138,12 +138,16 @@ export const uz: Dict = {
       lo: '50% dan past · qayta so‘rang',
       aria: 'Ishonch darajasi ko‘rsatilgan yuk maydonlari',
     },
+    proof: {
+      eyebrow: 'Dispetcherlardan',
+      title: 'Dispetcherlar nima deydi.',
+      logos: 'IlvolAI’dan foydalanayotgan dispetcherlik ofislari',
+    },
     plans: {
       eyebrow: 'Tariflar',
       title: 'Narxi so‘mda. Hisobi daqiqada.',
       solo: { label: 'Siz uchun', note: 'Bitta dispetcher' },
       team: { label: 'Jamoalar uchun', note: 'Bitta umumiy daqiqalar zaxirasidan foydalanadigan dispetcherlik ofisi' },
-      popular: 'Eng ommabop',
       swipe: 'Barcha tariflarni ko‘rish uchun suring →',
       note: 'Istalgan vaqtda yuqoriroq tarifga o‘ting va yangi tarifning to‘liq narxini to‘lang. Pastroq tarifga o‘tish esa to‘lab qo‘yilgan davr tugagach kuchga kiradi.',
       // "Tanlashdan oldin savollaringiz bormi? <email> manziliga yozing yoki <Telegram> orqali xabar yuboring."
