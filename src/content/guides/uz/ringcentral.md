@@ -2,7 +2,7 @@
 title: RingCentral’ni IlvolAI’ga ulash
 description: IlvolAI RingCentral qo‘ng‘irog‘iga qachon javob berganingizni va qachon go‘shakni qo‘yganingizni sezsin va qo‘ng‘iroqni o‘zi yozib olsin. Taxminan 10 daqiqa, qadamma-qadam.
 order: 1
-updated: 2026-11-05
+updated: 2026-12-02
 for: Dispetcherlar va RingCentral administratoringiz
 hero: ../assets/ringcentral/hero.png
 heroAlt: Tovush to‘lqini ustida RingCentral va IlvolAI nomlari
@@ -13,6 +13,9 @@ heroAlt: Tovush to‘lqini ustida RingCentral va IlvolAI nomlari
 Ulangandan so‘ng IlvolAI RingCentral qo‘ng‘irog‘iga qachon **javob berganingizni** va qachon **go‘shakni qo‘yganingizni** ko‘radi va yozishni o‘zi boshlab, o‘zi to‘xtatadi. Endi mikrofon tugmasini bosishingiz shart emas.
 
 IlvolAI qo‘ng‘iroq haqida faqat ikki narsani biladi: **qachon boshlanib, qachon tugaganini** va **kim qo‘ng‘iroq qilayotganini**, ya’ni qo‘ng‘iroq qiluvchining raqamini va RingCentral’da bo‘lsa, caller ID nomini. U RingCentral’dan qo‘ng‘iroq ovozini hech qachon olmaydi. Ovoz avvalgidek o‘z kompyuteringizda yozib olinadi.
+
+> [!NOTE] Qaysi tariflarda bor
+> RingCentral integratsiyasi **Pro**, **Max** va **Team** tariflarida bor. Boshqa tariflarda IlvolAI sozlash shakli o‘rniga integratsiya kiritilgan tariflarni ko‘rsatadi. Istalgan qo‘ng‘iroqni baribir mikrofon yoki tizim ovozi orqali yozib olishingiz mumkin.
 
 Har bir kompaniya o‘zining kichik **shaxsiy RingCentral ilovasi** orqali ulanadi. Undan faqat sizning kompaniyangiz hisobi foydalana oladi, shuning uchun qo‘ng‘iroqlaringizga boshqa hech kim kira olmaydi.
 

@@ -1,0 +1,11 @@
+{
+  "plans": [
+    { "plan": "free", "team": false, "price_uzs": 0, "monthly_minutes": 60, "payg_rate_uzs": null, "min_topup_minutes": null, "min_seats": 1, "max_members": null, "ringcentral": false },
+    { "plan": "starter", "team": false, "price_uzs": 69000, "monthly_minutes": 300, "payg_rate_uzs": null, "min_topup_minutes": null, "min_seats": 1, "max_members": null, "ringcentral": false },
+    { "plan": "pro", "team": false, "price_uzs": 149000, "monthly_minutes": 750, "payg_rate_uzs": null, "min_topup_minutes": null, "min_seats": 1, "max_members": null, "ringcentral": true },
+    { "plan": "max", "team": false, "price_uzs": 299000, "monthly_minutes": 1800, "payg_rate_uzs": null, "min_topup_minutes": null, "min_seats": 1, "max_members": null, "ringcentral": true },
+    { "plan": "payg", "team": false, "price_uzs": 0, "monthly_minutes": null, "payg_rate_uzs": 350, "min_topup_minutes": null, "min_seats": 1, "max_members": null, "ringcentral": false },
+    { "plan": "team_pro", "team": true, "price_uzs": 179000, "monthly_minutes": 750, "payg_rate_uzs": null, "min_topup_minutes": null, "min_seats": 3, "max_members": null, "ringcentral": true },
+    { "plan": "team_payg", "team": true, "price_uzs": 0, "monthly_minutes": null, "payg_rate_uzs": 350, "min_topup_minutes": null, "min_seats": 1, "max_members": null, "ringcentral": false }
+  ]
+}

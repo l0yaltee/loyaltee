@@ -81,6 +81,16 @@ The ilvolAI page has a testimonial section (`src/components/Testimonials.astro`)
 - No loads-captured counter or customer count until there is a production aggregate that leaves out staff, test and demo accounts and has a written definition.
 - Plans carry no "Most popular" badge. `featured` only draws a plan a little stronger.
 
+## Plans and prices
+
+Plan prices, minutes, the Team seat minimum and which plans include RingCentral are not typed into this repo by hand. `src/data/plans.ts` reads them at build time from the app's public catalogue, `https://api.loyaltee.uz/functions/v1/plans` (served from `plan_limits` in l0yaltee/ilvol), so after a price change in the app, rebuild the site. The words on each plan card and in the Team section are in `src/i18n/` (`ilvol.plans`, `ilvol.team`), with the numbers passed in.
+
+- **If the catalogue cannot be used** (no answer within 10 seconds, an error status such as today's 401, a row with a missing or wrong field, or a plan the page shows is missing), the build prints a `[plans]` warning and uses `src/data/plans.snapshot.json`, a copy of the catalogue kept in the repo. So a build never fails because the API is down, but it can show old prices; watch for the warning.
+- **`PLANS_STRICT=1`** turns that warning into a build error, for a deploy that must not publish prices it could not confirm: `PLANS_STRICT=1 pnpm build`, or set it in the host's environment variables.
+- **Refreshing the snapshot:** it has the same shape as the endpoint's answer, so `curl -s https://api.loyaltee.uz/functions/v1/plans > src/data/plans.snapshot.json` (once the endpoint is public) and commit it. A broken snapshot fails the build.
+- **A new plan in the app** that the site has no words for is left off the page with a warning. To show it, add its id to `usedPlans` in `src/data/plans.ts`, its card in `src/data/ilvol.ts`, and its name in all three dictionaries.
+- The plan list in the RingCentral guide (`src/content/guides/ringcentral.md` and its `uz/` and `ru/` copies) names Pro, Max and Team by hand; keep it in step with the catalogue.
+
 ## Mobile
 
 The original designs were desktop canvases. On top of them:
@@ -100,4 +110,3 @@ The original designs were desktop canvases. On top of them:
 ## Still to fill in
 
 - `contact.phone` — hidden until set.
-- Team PAYG per-load price in `src/data/ilvol.ts` (shows "On request").
