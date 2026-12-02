@@ -2,25 +2,29 @@
 // "Send me the link": IlvolAI is Windows-only, so someone on a phone can't install it.
 // These are plain share links (Telegram's share page, a mailto: with the link in the
 // body, and a copy button), so the page stays static and nothing is sent by us.
-import { shareUrl } from '../config';
+import { links } from '../config';
+import { localeFromUrl, localizePath, t } from '../i18n';
 
 interface Props { class?: string }
 const { class: className } = Astro.props;
-const text = 'IlvolAI: broker calls to driver-ready loads. Open this on your Windows PC to install it.';
-const telegram = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`;
-const mail = `mailto:?subject=${encodeURIComponent('IlvolAI for Windows')}&body=${encodeURIComponent(`${text}\n\n${shareUrl}`)}`;
+const locale = localeFromUrl(Astro.url);
+const s = t(locale).common.sendLink;
+// The download section of the product page, in the visitor's language.
+const shareUrl = new URL(`${localizePath(links.ilvol, locale)}#download`, Astro.site).href;
+const telegram = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(s.shareText)}`;
+const mail = `mailto:?subject=${encodeURIComponent(s.mailSubject)}&body=${encodeURIComponent(`${s.shareText}\n\n${shareUrl}`)}`;
 ---
 
-<div class:list={['sendlink', className]} data-sendlink data-url={shareUrl}>
-  <p class="sendlink__lead"><b>On your phone?</b> IlvolAI installs on a Windows PC. Send yourself the link and open it there.</p>
+<div class:list={['sendlink', className]} data-sendlink data-url={shareUrl} data-copied={s.copied} data-copy-failed={s.copyFailed}>
+  <p class="sendlink__lead"><b>{s.leadStrong}</b> {s.lead}</p>
   <div class="sendlink__actions">
     <a class="sendlink__btn" href={telegram} rel="noopener">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>Send via Telegram
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>{s.telegram}
     </a>
     <a class="sendlink__btn" href={mail}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 6-10 7L2 6"></path></svg>Email me the link
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 6-10 7L2 6"></path></svg>{s.email}
     </a>
-    <button type="button" class="sendlink__btn" data-copy hidden>Copy link</button>
+    <button type="button" class="sendlink__btn" data-copy hidden>{s.copy}</button>
   </div>
 </div>
 
@@ -30,14 +34,15 @@ const mail = `mailto:?subject=${encodeURIComponent('IlvolAI for Windows')}&body=
     const btn = box.querySelector<HTMLButtonElement>('[data-copy]');
     if (!btn || !navigator.clipboard) return;
     btn.hidden = false;
+    const label = btn.textContent;
     btn.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(box.dataset.url ?? '');
-        btn.textContent = 'Copied';
+        btn.textContent = box.dataset.copied ?? '';
       } catch {
-        btn.textContent = 'Copy failed';
+        btn.textContent = box.dataset.copyFailed ?? '';
       }
-      setTimeout(() => { btn.textContent = 'Copy link'; }, 2000);
+      setTimeout(() => { btn.textContent = label; }, 2000);
     });
   });
 </script>

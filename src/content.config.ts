@@ -3,8 +3,9 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 // One Markdown file per guide in src/content/guides/. The file name is the URL slug.
+// Translations sit in a folder per language: guides/uz/<slug>.md, guides/ru/<slug>.md.
 const guides = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/guides' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/guides' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -21,9 +22,10 @@ const guides = defineCollection({
 
 // The legal texts, one Markdown file each, rendered at /ilvol/<file name>.
 // The body is the published policy text word for word; only edit it when the
-// wording itself is changed on purpose.
+// wording itself is changed on purpose. A reviewed translation goes in
+// legal/<lang>/<file>.md; until then the other languages show the English text.
 const legal = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/legal' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/legal' }),
   schema: z.object({ title: z.string(), description: z.string() }),
 });
 

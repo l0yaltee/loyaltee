@@ -28,9 +28,6 @@ export const contact = {
   phone: '',
 };
 
-// Where a phone visitor sends the page to themselves ("Send me the link").
-export const shareUrl = 'https://loyaltee.uz/ilvol#download';
-
 // The IlvolAI logo, the same image the desktop app ships as its icon
 // (loadform/src-tauri/icons/app-icon-source.png in l0yaltee/ilvol), at the
 // sizes each place needs. Spread into <Base> on every IlvolAI page.

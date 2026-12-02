@@ -11,8 +11,9 @@
   --muted: #a99bc9;
   --white: #ffffff;
   --line: rgba(131, 56, 236, 0.4);
-  --display: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif;
-  --sans: 'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --display: 'Big Shoulders Display', 'Fira Sans Extra Condensed', 'Arial Narrow', Impact, sans-serif;
+  /* Space Grotesk has no Cyrillic; Inter fills in for Russian text. */
+  --sans: 'Space Grotesk Variable', 'Space Grotesk', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --pixel: 'Press Start 2P', ui-monospace, monospace;
   --intro: 1.5s;
 }
@@ -23,6 +24,11 @@ a { color: var(--lilac); text-decoration: none; }
 a:hover { color: var(--white); }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--lilac); outline-offset: 3px; }
 h1, h2, h3, p { margin: 0; }
+
+/* Uzbek and Russian words run longer than English ones. Hyphenate headings where the
+   browser can, and break a word that still does not fit rather than let it spill out. */
+h1, h2, h3, .display { overflow-wrap: break-word; }
+:is(:lang(uz), :lang(ru)) :is(h1, h2, h3) { hyphens: auto; }
 
 .page { position: relative; min-height: 100vh; overflow-x: clip; background: var(--bg); }
 .wrap { max-width: 1280px; margin: 0 auto; padding-inline: 40px; box-sizing: border-box; }
@@ -56,6 +62,7 @@ h1, h2, h3, p { margin: 0; }
 .header__actions { display: flex; align-items: center; gap: 6px; }
 .btn-touch { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; padding: 10px 14px; }
 .menu-panel { display: none; }
+.header__lang { color: var(--body); }
 
 /* ---------- Intro: headlights on ---------- */
 .lt { position: fixed; inset: 0; z-index: 100; pointer-events: none; overflow: hidden; }
@@ -97,6 +104,8 @@ html[data-intro='off'] .lt { display: none; }
 .hero__kicker { display: flex; align-items: center; gap: 12px; color: var(--lilac); }
 .hero__kicker i { width: 12px; height: 12px; background: var(--violet); }
 .hero h1 { font-size: clamp(60px, 11vw, 176px); text-shadow: 4px 4px 0 rgba(16, 0, 43, 0.8); }
+/* The Russian headline is longer than "Move faster.": a size down keeps it clear of the status card. */
+.hero h1:lang(ru) { font-size: clamp(56px, 9.6vw, 156px); }
 .hero h1 span { color: var(--violet-soft); }
 .hero .lede { max-width: 34em; font-size: 21px; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 16px; }
@@ -236,13 +245,22 @@ html[data-intro='off'] .lt { display: none; }
 .link-btn { background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; color: var(--lilac); font-size: 8px; }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1000px) {
-  .navl, .hide-md { display: none; }
+/* The nav folds into the menu below 1220px (also in MenuButton.astro and Base.astro):
+   the Russian and Uzbek nav plus the language switcher need the room. */
+@media (max-width: 1220px) {
+  .navl { display: none; }
   .menu-panel { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 8px 16px 20px; background: rgba(16, 0, 43, 0.98); border-bottom: 3px solid rgba(131, 56, 236, 0.35); }
   .header[data-open] .menu-panel { display: flex; }
   .menu-panel a { display: flex; align-items: center; min-height: 52px; padding-inline: 8px; font-size: 15px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text); border-bottom: 2px solid rgba(131, 56, 236, 0.2); }
   .menu-panel a:last-child { border-bottom: 0; }
   .menu-panel .ilvol-pill { align-self: flex-start; margin-top: 12px; min-height: 40px; font-size: 15px; }
+  .header .header__lang { display: none; }
+  .menu-panel .menu-panel__lang { gap: 8px; padding: 12px 8px; border-bottom: 2px solid rgba(131, 56, 236, 0.2); }
+  .menu-panel .menu-panel__lang a { min-width: 52px; min-height: 40px; padding-inline: 10px; border-radius: 0; border: 2px solid rgba(131, 56, 236, 0.35); }
+}
+
+@media (max-width: 1000px) {
+  .hide-md { display: none; }
 
   .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid3, .prod, .founder, .flowpanel { grid-template-columns: minmax(0, 1fr); }

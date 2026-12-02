@@ -1,10 +1,13 @@
 ---
 import { links, contact } from '../config';
+import { localeFromUrl, localizePath, t } from '../i18n';
 
 interface Props { replay?: boolean }
 // The intro lives on the product page only, so only that page offers a replay.
 const { replay = false } = Astro.props;
-const base = replay ? '' : links.ilvol;
+const locale = localeFromUrl(Astro.url);
+const { header: h, footer: f } = t(locale).ilvol;
+const base = replay ? '' : localizePath(links.ilvol, locale);
 const year = new Date().getFullYear();
 ---
 
@@ -13,18 +16,18 @@ const year = new Date().getFullYear();
         <div class="foot">
           <div class="foot__brand">
             <span class="wordmark">ilvol<span>AI</span></span>
-            <p>Broker calls in, driver-ready loads out. Built for dispatchers in Uzbekistan working US lanes.</p>
+            <p>{f.tagline}</p>
           </div>
           <div class="foot__cols">
-            <div class="foot__col"><b>Product</b><a href={`${base}#features`}>Features</a><a href={`${base}#plans`}>Plans</a><a href={links.guides}>Guides</a><a href={`${base}#download`}>Download</a></div>
-            <div class="foot__col" id="contact"><b>Contact</b><a href={`mailto:${contact.email}`}>{contact.email}</a><a href={`https://t.me/${contact.telegram}`} rel="noopener">Telegram @{contact.telegram}</a></div>
-            <div class="foot__col"><b>Company</b><a href={`${base}#faq`}>FAQ</a><a href={links.privacy}>Privacy</a><a href={links.terms}>Terms</a></div>
+            <div class="foot__col"><b>{f.product}</b><a href={`${base}#features`}>{h.features}</a><a href={`${base}#plans`}>{h.plans}</a><a href={localizePath(links.guides, locale)}>{h.guides}</a><a href={`${base}#download`}>{h.download}</a></div>
+            <div class="foot__col" id="contact"><b>{f.contact}</b><a href={`mailto:${contact.email}`}>{contact.email}</a><a href={`https://t.me/${contact.telegram}`} rel="noopener">Telegram @{contact.telegram}</a></div>
+            <div class="foot__col"><b>{f.company}</b><a href={`${base}#faq`}>{h.faq}</a><a href={localizePath(links.privacy, locale)}>{f.privacy}</a><a href={localizePath(links.terms, locale)}>{f.terms}</a></div>
           </div>
         </div>
-        <p class="legal">System audio capture may be subject to call-recording laws. You are responsible for ensuring all parties consent.</p>
+        <p class="legal">{f.legal}</p>
         <div class="foot__bottom">
-          <span>© {year} IlvolAI · a <a href={links.loyaltee}>Loyaltee</a> product</span>
-          {replay && <button type="button" class="link-btn" data-replay-intro>Replay intro</button>}
+          <span>© {year} IlvolAI · {f.productOfBefore}<a href={localizePath(links.loyaltee, locale)}>Loyaltee</a>{f.productOfAfter}</span>
+          {replay && <button type="button" class="link-btn" data-replay-intro>{f.replay}</button>}
         </div>
       </div>
     </footer>

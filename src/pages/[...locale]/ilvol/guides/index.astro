@@ -1,0 +1,66 @@
+---
+import '@fontsource/big-shoulders-display/700';
+import '@fontsource/big-shoulders-display/800';
+import '@fontsource/big-shoulders-display/900';
+import '@fontsource/press-start-2p/400';
+// Big Shoulders has no Cyrillic; Fira Sans Extra Condensed draws the Russian display type.
+import '@fontsource/fira-sans-extra-condensed/cyrillic-800.css';
+import '@fontsource/fira-sans-extra-condensed/cyrillic-900.css';
+import '@fontsource-variable/inter';
+import '@fontsource/jetbrains-mono/400';
+import '@fontsource/jetbrains-mono/500';
+import '../../../../styles/ilvol.css';
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../../../layouts/Base.astro';
+import IlvolHeader from '../../../../components/IlvolHeader.astro';
+import IlvolFooter from '../../../../components/IlvolFooter.astro';
+import { links, ilvolIcons } from '../../../../config';
+
+import { localeStaticPaths, localizePath, localeInfo, entriesFor, t, type Locale } from '../../../../i18n';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
+const g = t(locale).guides;
+const guides = entriesFor(await getCollection('guides'), locale).sort((a, b) => a.entry.data.order - b.entry.data.order);
+const date = new Intl.DateTimeFormat(localeInfo[locale].intl, { dateStyle: 'medium', timeZone: 'UTC' });
+const guidesPath = localizePath(links.guides, locale);
+---
+
+<Base
+  title={g.metaTitle}
+  description={g.metaDescription}
+  themeColor="#0e1216"
+  {...ilvolIcons}
+  introKey="ilvol-intro"
+  noIntro
+>
+  <div class="page">
+    <IlvolHeader current="guides" />
+    <main class="wrap guides">
+      <nav class="crumbs" aria-label={t(locale).common.breadcrumb}><a href={localizePath(links.ilvol, locale)}>IlvolAI</a><span aria-hidden="true">/</span><span>{g.title}</span></nav>
+      <div class="section-head">
+        <span class="eyebrow">{g.eyebrow}</span>
+        <h1 class="display h2">{g.title}</h1>
+        <p class="guides__lede">{g.lede}</p>
+      </div>
+      <ul class="guide-cards">
+        {guides.map(({ slug, entry, fallback }) => (
+          <li>
+            <a class="guide-card glass" href={`${guidesPath}/${slug}`} hreflang={fallback ? 'en' : undefined}>
+              <Image class="guide-card__img" src={entry.data.hero} alt="" widths={[360, 640]} sizes="(max-width: 700px) 100vw, 380px" />
+              <div class="guide-card__body">
+                {entry.data.for && <span class="guide-card__for">{g.forAudience(entry.data.for)}</span>}
+                <h2 lang={fallback ? 'en' : undefined}>{entry.data.title}</h2>
+                <p lang={fallback ? 'en' : undefined}>{entry.data.description}</p>
+                <span class="guide-card__meta">{g.updated} {date.format(entry.data.updated)}</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </main>
+    <IlvolFooter />
+  </div>
+</Base>

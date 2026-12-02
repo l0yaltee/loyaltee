@@ -1,9 +1,13 @@
-// Content for the ilvolAI product page.
+// Facts and figures for the ilvolAI product page. The words are in src/i18n/;
+// numbers live here once so every language shows the same plans and fields.
 
-import { links } from '../config';
+export type FieldId =
+  | 'driverLocation' | 'pickupLocation' | 'pickupDateTime' | 'pickupType' | 'pickupWindow' | 'stops'
+  | 'deliveryLocation' | 'deliveryDateTime' | 'deliveryType' | 'deliveryWindow' | 'commodity' | 'equipmentType'
+  | 'rate' | 'miles' | 'deadheadMiles' | 'weight' | 'trailerInstructions' | 'additionalNotes';
 
 export interface Field {
-  label: string;
+  id: FieldId;
   value: string;
   pct: string;
   tier: 'hi' | 'med' | 'lo';
@@ -12,9 +16,10 @@ export interface Field {
 
 // Same thresholds as the app: 80+ solid, 50–79 check, under 50 ask again
 // (confidenceClass in src/app/lib/format.ts); under 70 gets the amber review bar
-// (needsReview in src/services/templates.js). Labels are the app's FIELDS labels.
-const field = (label: string, value: string, c: number): Field => ({
-  label,
+// (needsReview in src/services/templates.js). Values are what the app extracts
+// from an English-speaking broker, so they stay in English in every language.
+const field = (id: FieldId, value: string, c: number): Field => ({
+  id,
   value,
   pct: `${c}%`,
   tier: c >= 80 ? 'hi' : c >= 50 ? 'med' : 'lo',
@@ -24,39 +29,33 @@ const field = (label: string, value: string, c: number): Field => ({
 // The main window lists filled fields in lane order (LANE_ORDER in the app's
 // FieldCards.tsx): pickup, delivery, freight, then money. Empty ones fold away.
 export const heroFields = [
-  field('Pickup Location', 'Amarillo, TX', 98),
-  field('Pickup Date/Time', 'Tue 6/24, 8:00 AM', 94),
-  field('Delivery Location', 'Tulsa, OK', 96),
-  field('Equipment Type', 'Reefer', 99),
-  field('Weight', '43,000 lbs', 95),
-  field('Rate', '$2.80/mi · $2,100', 89),
+  field('pickupLocation', 'Amarillo, TX', 98),
+  field('pickupDateTime', 'Tue 6/24, 8:00 AM', 94),
+  field('deliveryLocation', 'Tulsa, OK', 96),
+  field('equipmentType', 'Reefer', 99),
+  field('weight', '43,000 lbs', 95),
+  field('rate', '$2.80/mi · $2,100', 89),
 ];
 
 export const confFields = [
-  field('Delivery Date/Time', 'Thu 6/26, 6:00 AM', 91),
-  field('Delivery Window', 'FCFS 8am–5pm', 41),
-  field('Commodity', 'Frozen chicken', 87),
-  field('Additional Notes', 'Lumpers required, no touch', 64),
-];
-
-export const steps = [
-  { n: '01', tag: 'Start capture', title: 'Pick up the broker call', body: 'Hit the orb before or during the call. Choose your mic, or system audio to hear the broker straight from your dialer.' },
-  { n: '02', tag: 'Live extraction', title: 'Watch the load fill in', body: 'The transcript streams as they talk and the fields fill themselves: lanes, dates, windows, rate, weight, equipment, notes.' },
-  { n: '03', tag: 'Copy for driver', title: 'Send it in one paste', body: 'Fix anything flagged, press Copy on the driver message, and paste a clean load message into Telegram, WhatsApp or SMS.' },
+  field('deliveryDateTime', 'Thu 6/26, 6:00 AM', 91),
+  field('deliveryWindow', 'FCFS 8am–5pm', 41),
+  field('commodity', 'Frozen chicken', 87),
+  field('additionalNotes', 'Lumpers required, no touch', 64),
 ];
 
 // Every field the app fills in and lets you edit: the 18 in FIELD_DEFS of the app
 // (src/app/lib/constants.ts) and the extraction prompt, in the app's order.
-export const fieldNames = [
-  'driver location',
-  'pickup location', 'pickup date/time', 'pickup type', 'pickup window',
+export const fieldIds: FieldId[] = [
+  'driverLocation',
+  'pickupLocation', 'pickupDateTime', 'pickupType', 'pickupWindow',
   'stops',
-  'delivery location', 'delivery date/time', 'delivery type', 'delivery window',
-  'commodity', 'equipment type',
-  'rate', 'miles', 'deadhead miles', 'weight',
-  'trailer instructions', 'additional notes',
+  'deliveryLocation', 'deliveryDateTime', 'deliveryType', 'deliveryWindow',
+  'commodity', 'equipmentType',
+  'rate', 'miles', 'deadheadMiles', 'weight',
+  'trailerInstructions', 'additionalNotes',
 ];
-export const fieldCount = fieldNames.length;
+export const fieldCount = fieldIds.length;
 /** The hero mock's fold: every field the call has not filled yet ("+ N more fields"). */
 export const heroMoreCount = fieldCount - heroFields.length;
 
@@ -68,51 +67,40 @@ export const team = [
   { i: '+4', bg: 'var(--accent-600)', fg: 'var(--fg)' },
 ];
 
-export const accents = [
-  ['IlvolAI violet', '#995fff'],
-  ['Ilvol green', '#10b981'],
-  ['Teal', '#14b8a6'],
-  ['Sky', '#0ea5e9'],
-  ['Indigo', '#818cf8'],
-  ['Rose', '#f43f5e'],
-  ['Amber', '#f59e0b'],
-  ['Graphite', '#94a3b8'],
-] as const;
+// Names are in the dictionaries (features.accentNames), in this order.
+export const accents = ['#995fff', '#10b981', '#14b8a6', '#0ea5e9', '#818cf8', '#f43f5e', '#f59e0b', '#94a3b8'] as const;
+
+/** Talk minutes a month on the free plan, quoted in the hero and the download section too. */
+export const freeMinutes = 60;
+
+export type PlanId = 'free' | 'starter' | 'pro' | 'payg' | 'teamPro' | 'teamPayg';
+export type PlanUnit = 'forever' | 'month' | 'minute' | 'seatMonth';
+/** A feature line: a key of plans.features in the dictionaries, with its number if it takes one. */
+export type PlanFeature = [
+  key: 'minutesMonth' | 'minutesSeatPooled' | 'allFields' | 'packsFrom' | 'noCard' | 'noDailyLimit' | 'everyFeature'
+    | 'noCommitment' | 'neverExpire' | 'unlimitedMembers' | 'adminConsole' | 'pooledBalance',
+  n?: number,
+];
 
 export interface Plan {
-  name: string;
-  tagline: string;
-  price: string;
-  per: string;
-  features: string[];
-  cta: string;
+  id: PlanId;
+  /** In so'm. */
+  price: number;
+  unit: PlanUnit;
+  features: PlanFeature[];
   popular?: boolean;
 }
 
 export const soloPlans: Plan[] = [
-  { name: 'Free', tagline: 'Try IlvolAI', price: '0', per: 'UZS · forever', features: ['60 talk minutes / month', 'All 18 load fields', 'No card to start'], cta: 'Start free' },
-  { name: 'Starter', tagline: 'Solo dispatcher basics', price: '49,000', per: 'UZS / month', features: ['250 talk minutes / month', 'No daily limit', 'Every feature included'], cta: 'Choose Starter' },
-  { name: 'Pro', tagline: 'Full-time dispatcher', price: '99,000', per: 'UZS / month', features: ['500 talk minutes / month', 'No daily limit', 'Every feature included'], cta: 'Choose Pro', popular: true },
-  { name: 'Pay as you go', tagline: 'Only pay for what you use', price: '250', per: 'UZS / minute', features: ['No monthly commitment', 'Packs from 30 minutes, or any amount', 'Minutes never expire'], cta: 'Top up' },
+  { id: 'free', price: 0, unit: 'forever', features: [['minutesMonth', freeMinutes], ['allFields', fieldCount], ['noCard']] },
+  { id: 'starter', price: 49000, unit: 'month', features: [['minutesMonth', 250], ['noDailyLimit'], ['everyFeature']] },
+  { id: 'pro', price: 99000, unit: 'month', features: [['minutesMonth', 500], ['noDailyLimit'], ['everyFeature']], popular: true },
+  { id: 'payg', price: 250, unit: 'minute', features: [['noCommitment'], ['packsFrom', 30], ['neverExpire']] },
 ];
 
 export const teamPlans: Plan[] = [
-  { name: 'Team Pro', tagline: 'Dispatch teams of any size', price: '99,000', per: 'UZS / seat / month', features: ['500 talk minutes per seat, pooled', 'No daily limit', 'Unlimited team members', 'Admin console'], cta: 'Choose Team Pro', popular: true },
-  { name: 'Team PAYG', tagline: 'Flexible team billing', price: '250', per: 'UZS / minute', features: ['No monthly commitment', 'One pooled balance', 'Unlimited team members'], cta: 'Top up' },
-];
-
-export const faqs = [
-  { q: 'Is recording the broker legal?', a: 'System audio capture may be subject to call-recording laws. You are responsible for ensuring all parties consent. Microphone capture, where you repeat the details yourself, avoids the question.' },
-  { q: 'What counts as a talk minute?', a: 'Time the mic is listening, counted from when you start a capture to when you stop it. Pressing the mic costs nothing on its own, and there is no daily limit. If your minutes run out mid-call, the call still finishes; only the next capture waits for a top-up or a new month.' },
-  { q: 'How do I pay?', a: 'In so’m, through Payme or Click, from inside the app. Your plan switches over by itself once the payment is confirmed.' },
-  // The three answers below describe what the app does (audio capture in the desktop app,
-  // the loads table and its access rules, the delete-account routine) and match the Privacy Policy.
-  { q: 'Is my call audio recorded or stored?', a: 'No. While a capture is running, the app streams the audio live to Deepgram, the speech-to-text service we use, and gets the words back. The app does not save the audio on your PC, and we do not keep recordings on our servers. It only listens while you have a capture running.', more: { href: links.privacy, label: 'Privacy Policy' } },
-  { q: 'What do you keep from a call, and for how long?', a: 'The transcript of each call and the load fields taken from it are saved in your account, so you can find them in History. They stay for as long as your account exists, and you can delete any load yourself. If you delete your account, the loads you captured outside a company are deleted with it. Loads captured for a company stay with the company.', more: { href: links.privacy, label: 'Privacy Policy, section 6' } },
-  { q: 'Who can read my transcripts?', a: 'Your account can read its own loads, and no other account can. If you use IlvolAI through a company, the company’s owners and admins can also see the loads captured for the company. To fill in the fields and score the call, the transcript text (not the audio) is sent to the language model service named in the Privacy Policy.', more: { href: links.privacy, label: 'Privacy Policy, section 3' } },
-  { q: 'Can I fix a wrong field?', a: 'Yes. Every field is editable before you copy, and low-confidence fields are flagged so you know where to look.' },
-  { q: 'Does it work on Mac?', a: 'Not yet. IlvolAI runs on Windows 10 and 11 today, and a macOS build is planned.' },
-  { q: 'Does my whole team need their own plan?', a: 'No. Team plans are bought once for your organization, priced per seat, and every dispatcher draws from one shared pool of talk minutes.' },
+  { id: 'teamPro', price: 99000, unit: 'seatMonth', features: [['minutesSeatPooled', 500], ['noDailyLimit'], ['unlimitedMembers'], ['adminConsole']], popular: true },
+  { id: 'teamPayg', price: 250, unit: 'minute', features: [['noCommitment'], ['pooledBalance'], ['unlimitedMembers']] },
 ];
 
 const heights = [0.35, 0.6, 0.9, 0.55, 1, 0.7, 0.95, 0.5, 0.8, 0.45, 0.65, 0.3, 0.5];

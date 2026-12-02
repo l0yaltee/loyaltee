@@ -15,7 +15,7 @@
   --accent-ink: #1a0d32;
   --accent-rgb: 153, 95, 255;
   --accent-hover: #a571ff;
-  --display: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif;
+  --display: 'Big Shoulders Display', 'Fira Sans Extra Condensed', 'Arial Narrow', Impact, sans-serif;
   --sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
   /* How long content waits for the intro curtain to lift. 0 when the intro is skipped. */
@@ -28,6 +28,11 @@ a { color: var(--accent-400); text-decoration: none; }
 a:hover { color: var(--accent-300); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-300); outline-offset: 3px; }
 h1, h2, h3, p { margin: 0; }
+
+/* Uzbek and Russian words run longer than English ones. Hyphenate headings where the
+   browser can, and break a word that still does not fit rather than let it spill out. */
+h1, h2, h3, .display { overflow-wrap: break-word; }
+:is(:lang(uz), :lang(ru)) :is(h1, h2, h3) { hyphens: auto; }
 
 .page {
   position: relative;
@@ -75,6 +80,9 @@ h1, h2, h3, p { margin: 0; }
 .btn-nav { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-500); color: var(--accent-ink); font-weight: 600; font-size: 14px; border-radius: 12px; padding: 10px 16px; min-height: 44px; box-sizing: border-box; }
 .btn-nav:hover { color: var(--accent-ink); background: var(--accent-hover); }
 .menu-panel { display: none; }
+.header__lang { color: var(--soft); margin-right: 6px; }
+/* Above a guide or legal text that is not translated yet. */
+.fallback-note { font-size: 14px; line-height: 1.5; color: var(--soft); background: rgba(var(--accent-rgb), 0.1); border: 1px solid rgba(var(--accent-rgb), 0.3); border-radius: 12px; padding: 10px 14px; max-width: 46em; }
 
 /* ---------- Intro ---------- */
 .intro { position: fixed; inset: 0; z-index: 100; overflow: hidden; background: #0b0816; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; will-change: transform; animation: lift 0.5s cubic-bezier(0.76, 0, 0.24, 1) 0.8s forwards; }
@@ -266,6 +274,8 @@ html[data-intro='off'] .intro { display: none; }
 .plan__badge { position: absolute; top: -12px; left: 22px; background: var(--accent-500); color: var(--accent-ink); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 999px; padding: 4px 10px; }
 .plan__name { display: flex; flex-direction: column; gap: 4px; }
 .plan__name .display { font-size: 38px; }
+/* Cyrillic plan names («Бесплатный») are wider than the four-column cards allow at 38px. */
+.plan__name .display:lang(ru) { font-size: 32px; }
 .plan__name small, .plan__price small { font-size: 13px; color: var(--muted); }
 .plan__price { display: flex; flex-direction: column; gap: 2px; }
 .plan__price .display { font-size: 44px; }
@@ -340,14 +350,21 @@ html[data-intro='off'] .intro { display: none; }
 .link-btn { background: none; border: 0; padding: 0; min-height: 44px; color: var(--accent-400); font: inherit; cursor: pointer; }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1000px) {
+/* The nav folds into the menu below 1220px (also in MenuButton.astro and Base.astro):
+   the Russian and Uzbek nav plus the language switcher need about 1200px on one line. */
+@media (max-width: 1220px) {
   .navlinks { display: none; }
   .menu-panel { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 8px 16px 20px; background: rgba(14, 18, 22, 0.97); border-bottom: 1px solid var(--border); box-shadow: 0 24px 40px -20px rgba(0, 0, 0, 0.8); }
   .header[data-open] .menu-panel { display: flex; }
   .menu-panel a { display: flex; align-items: center; min-height: 48px; padding-inline: 8px; font-size: 17px; font-weight: 500; color: var(--fg); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
   .menu-panel a:last-child { border-bottom: 0; }
   .menu-panel .menu-panel__parent { font-family: 'Press Start 2P', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.08em; color: #d3a8ff; }
+  .header .header__lang { display: none; }
+  .menu-panel .menu-panel__lang { gap: 8px; padding: 12px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+  .menu-panel .menu-panel__lang a { min-width: 52px; min-height: 40px; padding-inline: 10px; font-size: 14px; border: 1px solid var(--border); }
+}
 
+@media (max-width: 1000px) {
   .hero { padding-block: 56px 72px; }
   .hero-grid, .conf-row { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .steps { grid-template-columns: minmax(0, 1fr); }

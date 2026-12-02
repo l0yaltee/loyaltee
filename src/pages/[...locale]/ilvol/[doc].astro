@@ -1,0 +1,58 @@
+---
+import '@fontsource/big-shoulders-display/700';
+import '@fontsource/big-shoulders-display/800';
+import '@fontsource/big-shoulders-display/900';
+import '@fontsource/press-start-2p/400';
+// Big Shoulders has no Cyrillic; Fira Sans Extra Condensed draws the Russian display type.
+import '@fontsource/fira-sans-extra-condensed/cyrillic-800.css';
+import '@fontsource/fira-sans-extra-condensed/cyrillic-900.css';
+import '@fontsource-variable/inter';
+import '@fontsource/jetbrains-mono/400';
+import '@fontsource/jetbrains-mono/500';
+import '../../../styles/ilvol.css';
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import IlvolHeader from '../../../components/IlvolHeader.astro';
+import IlvolFooter from '../../../components/IlvolFooter.astro';
+import { links, ilvolIcons } from '../../../config';
+
+import { locales, localeParam, localizePath, entriesFor, t } from '../../../i18n';
+
+// /ilvol/privacy and /ilvol/terms, from src/content/legal/, in every language.
+// The legal texts are English only until a reviewed translation is added as
+// legal/<lang>/<doc>.md; until then the other languages show the English text
+// under a note that says so.
+export const getStaticPaths = (async () => {
+  const all = await getCollection('legal');
+  return locales.flatMap((locale) =>
+    entriesFor(all, locale).map(({ slug, entry, fallback }) => ({
+      params: { locale: localeParam(locale), doc: slug },
+      props: { locale, slug: slug as 'privacy' | 'terms', doc: entry, fallback },
+    })),
+  );
+}) satisfies GetStaticPaths;
+
+const { locale, slug, doc, fallback } = Astro.props;
+const d = t(locale);
+const { Content } = await render(doc);
+// An untranslated document is still titled in the page's language; its body keeps lang="en".
+const { title, description } = fallback ? d.legal[slug] : doc.data;
+---
+
+<Base title={`${title} — IlvolAI`} description={description} themeColor="#0e1216" {...ilvolIcons} introKey="ilvol-intro" noIntro>
+  <div class="page">
+    <IlvolHeader current="legal" />
+    <main class="wrap guide">
+      <nav class="crumbs" aria-label={d.common.breadcrumb}><a href={localizePath(links.ilvol, locale)}>IlvolAI</a><span aria-hidden="true">/</span><span>{title}</span></nav>
+      <header class="guide__head">
+        <h1 class="display guide__title">{title}</h1>
+        {fallback && <p class="fallback-note">{d.legal.fallback}</p>}
+      </header>
+      <article class="prose prose--legal" lang={fallback ? 'en' : undefined}>
+        <Content />
+      </article>
+    </main>
+    <IlvolFooter />
+  </div>
+</Base>
