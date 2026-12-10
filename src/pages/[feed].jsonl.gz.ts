@@ -15,10 +15,13 @@ export function getStaticPaths() {
 
 export function GET() {
   const rows = buildOpenAIProductFeed();
-  const body = rows.map((row) => JSON.stringify(row)).join('\n') + '\n';
-  return new Response(body, {
+  const jsonl = rows.map((row) => JSON.stringify(row)).join('\n') + '\n';
+  const compressed = new Blob([jsonl]).stream().pipeThrough(new CompressionStream('gzip'));
+
+  return new Response(compressed, {
     headers: {
-      'Content-Type': 'application/x-ndjson; charset=utf-8',
+      'Content-Type': 'application/gzip',
+      'Content-Disposition': 'attachment; filename="openai-products.jsonl.gz"',
       'Cache-Control': 'public, max-age=3600',
     },
   });

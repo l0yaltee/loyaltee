@@ -113,7 +113,7 @@ The original designs were desktop canvases. On top of them:
 
 ## OpenAI product feed (ilvolAI)
 
-The Stable Agentic Commerce product feed is generated at `/openai-products.jsonl` when configured. If market/currency configuration is absent, the static build does not publish the feed route at all. It is generated from the same live plan catalogue as the pricing page, so monthly subscription prices and the Team Pro minimum-seat total stay aligned. Free and pay-as-you-go plans are intentionally excluded: the discovery feed requires a positive item price, and the current PAYG catalogue is a per-minute rate rather than a fixed purchasable item.
+The Stable Agentic Commerce product feed is generated as a gzip-compressed JSONL file at `/openai-products.jsonl.gz` when configured. If market/currency configuration is absent, the static build does not publish the feed route at all. It is generated from the same live plan catalogue as the pricing page, so monthly subscription prices and the Team Pro minimum-seat total stay aligned. Free and pay-as-you-go plans are intentionally excluded: the discovery feed requires a positive item price, and the current PAYG catalogue is a per-minute rate rather than a fixed purchasable item.
 
 Before enabling the feed, confirm with OpenAI that the integration accepts the seller's country and UZS currency. The current shared upload documentation describes US-standard uploads and says additional markets require confirmation; do not assume Uzbekistan is enabled. Configure the deployment environment only after that confirmation:
 
