@@ -19,10 +19,29 @@ ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:12p
 <button id="bot">Practice against a bot</button></main>
 <main id="set" hidden><label>Your name<input id="name" maxlength="24" autocomplete="off" autocapitalize="words"></label><label>Team code (same as on the computers)<input id="team" maxlength="64" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="8 or more characters"></label><button class="p" id="save">Save</button><p id="sst" role="status"></p>
 <h2>Tilt</h2><label class="c"><input type="checkbox" id="tOn">Steer and aim by tilting</label><div id="wheel" aria-hidden="true"><i></i></div><small>Hold the phone sideways and turn it like a wheel. The dot should follow.</small><label class="c"><input type="checkbox" id="tFlip">It goes the wrong way, flip it</label><label>Steering strength<input type="range" id="tSteer" min=".5" max="2" step=".1"></label><label>Aiming strength<input type="range" id="tAim" min="0" max="2.5" step=".1"></label>
-<label class="c"><input type="checkbox" id="sound">Sound</label>
+<label class="c"><input type="checkbox" id="sound">Sound</label><button id="beep">Test sound</button><p id="bst" role="status"></p>
 <small>For the biggest picture: in Safari tap Share, then Add to Home Screen, and open it from there.</small></main>
 <div id="dp" hidden></div><button id="kb" hidden>Keyboard</button><input id="ki" aria-hidden="true" tabindex="-1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-<script>window.LBWeb={heard:null,playing(){},page(n){const s=i=>'<script>'+document.getElementById('f-'+i).textContent+'<\/script>';return '<!doctype html><html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#090b0e;overflow:hidden}</style><body>'+s('time')+s(n)+s('frame')+s('touch')+'</body></html>'}};</script>
+<script>/* Keeps sound alive on iPhones: plays with the silent switch on, and wakes up again on every touch. */
+(() => {
+  const made = new Set(), Real = window.AudioContext || window.webkitAudioContext; if (!Real) return;
+  window.AudioContext = class extends Real { constructor(...a) { super(...a); made.add(this); } close() { made.delete(this); return super.close(); } };
+  const wanted = () => { try { return JSON.parse(localStorage.getItem('loadbrawl') || '{}').sound !== false; } catch (e) { return true; } };
+  let quiet = null;
+  function wake() {
+    if (!wanted()) return; const s = navigator.audioSession;
+    if (s) { try { if (s.type !== 'playback') s.type = 'playback'; } catch (e) {} }
+    else if (/iPhone|iPad/.test(navigator.userAgent) && !quiet) {   // older iPhones: a silent loop does the same job
+      const n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => { b[o + i] = c.charCodeAt(0); }); w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+      quiet = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); quiet.loop = true; quiet.setAttribute('playsinline', ''); quiet.play().catch(() => { quiet = null; });
+    }
+    for (const c of made) if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {});
+  }
+  for (const n of ['touchend', 'pointerup', 'click']) addEventListener(n, () => { wake(); setTimeout(wake, 0); }, true);   // again right after, for sound the tap itself started
+  window.LBSound = { made, wake, async test() { wake(); const c = new AudioContext(); await c.resume(); [523, 659, 784].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * .16; o.frequency.value = f; g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .32); }); setTimeout(() => c.close(), 1200); return c.state; } };
+})();
+</script>
+<script>window.LBWeb={heard:null,playing(){},page(n){const s=i=>'<script>'+document.getElementById('f-'+i).textContent+'<\/script>';return '<!doctype html><html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#090b0e;overflow:hidden}</style><body>'+s('sound')+s('time')+s(n)+s('frame')+s('touch')+'</body></html>'}};</script>
 <script>/* Stands in for the parts of Chrome that the extension's code uses, so the phone runs that same code. */
 (() => {
   const L = [], C = [], all = () => { try { return JSON.parse(localStorage.getItem('loadbrawl') || '{}'); } catch (e) { return {}; } };
@@ -1468,6 +1487,25 @@ ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:12p
     if (s.pid) pid = s.pid; else await chrome.storage.local.set({ pid });
     document.hidden ? takeLobby(false) : takeLobby(true); connect();
   });
+})();
+</script>
+<script type="text/plain" id="f-sound">/* Keeps sound alive on iPhones: plays with the silent switch on, and wakes up again on every touch. */
+(() => {
+  const made = new Set(), Real = window.AudioContext || window.webkitAudioContext; if (!Real) return;
+  window.AudioContext = class extends Real { constructor(...a) { super(...a); made.add(this); } close() { made.delete(this); return super.close(); } };
+  const wanted = () => { try { return JSON.parse(localStorage.getItem('loadbrawl') || '{}').sound !== false; } catch (e) { return true; } };
+  let quiet = null;
+  function wake() {
+    if (!wanted()) return; const s = navigator.audioSession;
+    if (s) { try { if (s.type !== 'playback') s.type = 'playback'; } catch (e) {} }
+    else if (/iPhone|iPad/.test(navigator.userAgent) && !quiet) {   // older iPhones: a silent loop does the same job
+      const n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => { b[o + i] = c.charCodeAt(0); }); w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+      quiet = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); quiet.loop = true; quiet.setAttribute('playsinline', ''); quiet.play().catch(() => { quiet = null; });
+    }
+    for (const c of made) if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {});
+  }
+  for (const n of ['touchend', 'pointerup', 'click']) addEventListener(n, () => { wake(); setTimeout(wake, 0); }, true);   // again right after, for sound the tap itself started
+  window.LBSound = { made, wake, async test() { wake(); const c = new AudioContext(); await c.resume(); [523, 659, 784].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * .16; o.frequency.value = f; g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .32); }); setTimeout(() => c.close(), 1200); return c.state; } };
 })();
 </script>
 <script type="text/plain" id="f-time">/* A clock that can be stopped. Games run on it, so pausing freezes them exactly where they are. */
@@ -10836,6 +10874,7 @@ extras();
   $('bot').onclick = async () => { if (practice || document.querySelector('.stage')) return; await motion(); const bye = () => { if (practice) practice.close(); practice = null; refresh(); }, c = await get({ name: 'You', sound: true }); practice = new LBShooter({ game, you: c.name || 'You', them: 'Bot', host: true, bot: true, sound: c.sound, send() {}, alive() {}, gone() {}, win() {}, quit: bye, no3d() { bye(); say("This phone can't run that one."); }, over(w) { practice.end(w ? 'You win.' : 'The bot wins.', w, [['Done', bye]]); } }); };
   $('gear').onclick = () => show($('set').hidden); $('kb').onclick = () => $('ki').focus();
   $('save').onclick = async () => { const name = $('name').value.trim(), team = $('team').value.trim(); if (!name || team.length < 8) { $('sst').textContent = 'You need a name and a team code of 8 or more characters.'; return; } await set({ name, team }); document.activeElement.blur(); $('sst').textContent = ''; show(false); setTimeout(() => refresh(true), 1200); };
+  $('beep').onclick = async () => { const s = await LBSound.test().catch(() => 'blocked'); $('bst').textContent = s === 'running' ? 'You should hear three notes. If not, turn the volume up.' : 'The phone is blocking sound. Tap once more.'; };
   $('sound').onchange = () => set({ sound: $('sound').checked }); const S = T.set; $('tOn').checked = S.on; $('tFlip').checked = S.flip; $('tSteer').value = S.steer; $('tAim').value = S.aim; $('tOn').onchange = () => { S.on = $('tOn').checked; T.save(); if (S.on) motion(true); $('ask').hidden = T.ok || !S.on; }; $('tFlip').onchange = () => { S.flip = $('tFlip').checked; T.save(); }; $('tSteer').oninput = () => { S.steer = +$('tSteer').value; T.save(); }; $('tAim').oninput = () => { S.aim = +$('tAim').value; T.save(); };
   setInterval(() => { if (!$('set').hidden) $('wheel').firstElementChild.style.left = 50 + T.steer() * 47 + '%'; }, 50);
   get({ name: '', team: '', sound: true, game: 'road' }).then(c => { $('name').value = c.name; $('team').value = c.team; $('sound').checked = c.sound; pick(G[c.game] ? c.game : 'road'); if (!c.name || c.team.length < 8) show(true); });
