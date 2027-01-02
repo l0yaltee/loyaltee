@@ -23,7 +23,7 @@ import displayFont from '@fontsource/big-shoulders-display/files/big-shoulders-d
 import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import {
   heroFields, heroMoreCount, confFields, fieldIds, fieldCount, team, accents, freeMinutes,
-  soloPlans, teamPlans, teamFacts, ringCentralPlans, proTrial, introBars, orbBars, bigBars, type Plan, type PlanFeature,
+  soloPlans, teamPlans, teamFacts, ringCentralPlans, telegramPlans, proTrial, introBars, orbBars, bigBars, type Plan, type PlanFeature,
 } from '../../../data/ilvol';
 import { localeStaticPaths, localizePath, formatNumber, localeInfo, t, type Locale } from '../../../i18n';
 
@@ -36,7 +36,8 @@ const privacy = localizePath(links.privacy, locale);
 const rcGuide = localizePath(`${links.guides}/ringcentral`, locale);
 const tm = p.team;
 const office = teamFacts.office;
-const faqFacts = { team: teamFacts, trial: proTrial, ringCentralPlans: ringCentralPlans.map((id) => p.plans.names[id].name) };
+const planNames = (ids: typeof telegramPlans) => ids.map((id) => p.plans.names[id].name);
+const faqFacts = { team: teamFacts, trial: proTrial, ringCentralPlans: planNames(ringCentralPlans), telegramPlans: planNames(telegramPlans) };
 const faqLinks = { team: '#team', ringcentral: rcGuide };
 
 // Both groups are shown, one under the other, so team plans are not hidden behind a tab.
@@ -269,6 +270,14 @@ Equipment: Reefer · 43,000 lbs</pre>
             <div class="pay-logos"><span>Payme</span><span>Click</span></div>
             <h3>{p.features.payTitle}</h3>
             <p>{p.features.payBody}</p>
+          </article>
+          <!-- The Telegram bot (RON-231, RON-159 in the app repo): each load's driver message in the user's own Telegram. -->
+          <article class="glass feat-card feat-card--row span6">
+            <div>
+              <h3>{p.features.telegramTitle}</h3>
+              <p>{p.features.telegramBody(planNames(telegramPlans))}</p>
+            </div>
+            <span class="chip chip--tint"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>Telegram</span>
           </article>
         </div>
       </section>
