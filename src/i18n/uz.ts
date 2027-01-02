@@ -135,6 +135,8 @@ export const uz: Dict = {
       accentNames: ['IlvolAI binafsha', 'Ilvol yashil', 'Feruza', 'Osmon', 'Indigo', 'Atirgul', 'Qahrabo', 'Grafit'],
       payTitle: 'So‘mda to‘lang',
       payBody: 'Payme yoki Click orqali obuna bo‘ling yoki hisobni to‘ldiring. To‘lov o‘tishi bilan tarifingiz o‘zi yangilanadi.',
+      telegramTitle: 'Har bir yuk Telegram’ingizda',
+      telegramBody: (plans: string[]) => `Har bir qo‘ng‘iroqdan keyin botimiz haydovchi xabarini shaxsiy Telegram’ingizga yuboradi, shunda yuk telefoningizda ham bo‘ladi. Ilovaning Settings bo‘limida bir marta ulang. ${andList(plans)} tariflarida bor.`,
     },
     confidence: {
       eyebrow: 'Har bir maydonda ishonch darajasi',
@@ -169,7 +171,7 @@ export const uz: Dict = {
         title: (days: number) => `Pro’ni ${days} kun bepul sinab ko‘ring`,
         code: 'Kod',
         steps: 'Ilovani yuklab oling, ro‘yxatdan o‘tishda kodni kiriting yoki uni keyinroq tarif tanlash oynasida yoki Settings’da faollashtiring.',
-        terms: ['Karta yoki to‘lov usuli kerak emas', 'Sinov tugaganda hech narsa yechilmaydi', 'Tarif tanlamasangiz, hisobingiz bepul tarifga qaytadi', 'Har bir hisobga bitta sinov'],
+        terms: ['Karta yoki to‘lov usuli kerak emas', 'Sinov tugaganda hech narsa yechilmaydi', 'Tarif tanlamasangiz, hisobingiz bepul tarifga qaytadi', 'Har bir hisobga bitta sinov', 'Telegram bot sinovga kirmaydi'],
       },
       units: {
         forever: 'so‘m · doimiy',
@@ -193,6 +195,7 @@ export const uz: Dict = {
         noCard: 'Boshlash uchun karta shart emas',
         noDailyLimit: 'Kunlik limit yo‘q',
         ringCentral: 'RingCentral integratsiyasi',
+        telegram: 'Har bir yuk Telegram’ingizga',
         micAndSystem: 'Mikrofon va tizim ovozini yozib olish',
         noCommitment: 'Oylik majburiyat yo‘q',
         topUpFrom: (n: number) => `Hisobni ${num(n)} daqiqadan boshlab to‘ldirish`,
@@ -281,6 +284,7 @@ export const uz: Dict = {
         { q: 'Qo‘ng‘iroqdan nimani va qancha muddat saqlaysiz?', a: 'Har bir qo‘ng‘iroqning transkripti va undan olingan yuk maydonlari hisobingizda saqlanadi, shunda ularni History bo‘limida topasiz. Ular hisobingiz mavjud ekan saqlanadi, istalgan yukni o‘zingiz o‘chirishingiz mumkin. Hisobingizni o‘chirsangiz, kompaniyadan tashqari yozib olgan yuklaringiz ham o‘chadi. Kompaniya uchun yozib olingan yuklar kompaniyada qoladi.', more: 'Maxfiylik siyosati, 6-bo‘lim' },
         { q: 'Transkriptlarimni kim o‘qiy oladi?', a: 'Hisobingiz faqat o‘z yuklarini ko‘ra oladi, boshqa hech bir hisob ularni ko‘ra olmaydi. IlvolAI’dan kompaniya orqali foydalansangiz, kompaniya uchun yozib olingan yuklarni kompaniya egalari va adminlari ham ko‘ra oladi. Maydonlarni to‘ldirish va qo‘ng‘iroqni baholash uchun transkript matni (ovoz emas) Maxfiylik siyosatida ko‘rsatilgan til modeli xizmatiga yuboriladi.', more: 'Maxfiylik siyosati, 3-bo‘lim' },
         { q: 'Pro’ni to‘lovdan oldin sinab ko‘rsam bo‘ladimi?', a: (f) => `Ha. Ro‘yxatdan o‘tishda yoki keyinroq tarif tanlash oynasida yoki Settings’da ${f.trial.code} kodini kiriting va ${f.trial.days} kun Pro’dan foydalaning. Karta yoki boshqa to‘lov usulini qo‘shmaysiz, sinov tugaganda hech narsa yechilmaydi: tarifni o‘zingiz tanlamasangiz, hisobingiz shunchaki bepul tarifga qaytadi. Sinov davomida Pro sotib olsangiz, qolgan kunlar saqlanib qoladi. Har bir hisobga bitta sinov.` },
+        { q: 'IlvolAI yuklarni Telegram’ga yubora oladimi?', a: (f) => `Ha, ${andList(f.telegramPlans)} tariflarida. Ilovaning Settings bo‘limida Telegram’ni bir marta ulang, shundan keyin har bir qo‘ng‘iroqdan so‘ng botimiz sizga yukning haydovchi xabarini yuboradi. Bu haydovchiga nusxalab yuboradigan matningizning o‘zi. Team tarifida har bir dispetcher o‘z Telegram’ini ulaydi va faqat o‘z yuklarini oladi. Pro sinovi va promokod orqali olingan boshqa tariflarda bu imkoniyat yo‘q.` },
         { q: 'Noto‘g‘ri maydonni tuzata olamanmi?', a: 'Ha. Nusxalashdan oldin har bir maydonni tahrirlash mumkin. Ishonch past bo‘lgan maydonlar belgilanadi, shunda qayerga qarash kerakligini bilasiz.' },
         { q: 'Mac’da ishlaydimi?', a: 'Hozircha yo‘q. IlvolAI hozir Windows 10 va 11 da ishlaydi, macOS versiyasi rejalashtirilgan.' },
         { q: 'Jamoamdagi har bir kishiga alohida tarif kerakmi?', a: (f) => `Yo‘q. Team tarifi tashkilotingiz uchun bir marta sotib olinadi: o‘rin boshiga oyiga ${num(f.team.pricePerSeat)} so‘m, kamida ${f.team.minSeats} ta o‘rin uchun. Har bir a’zo, egasi ham, bitta o‘rin hisoblanadi va hamma bitta umumiy zaxiradan foydalanadi, unda har bir o‘ringa ${num(f.team.minutesPerSeat)} daqiqa suhbat bor.`, more: 'Team qanday ishlaydi', link: 'team' },

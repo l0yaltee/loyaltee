@@ -19,6 +19,8 @@ export interface FaqFacts {
   trial: ProTrial;
   /** Names of the plans that include RingCentral, in this language. */
   ringCentralPlans: string[];
+  /** Names of the plans whose loads go to the user's Telegram, in this language. */
+  telegramPlans: string[];
 }
 /** `more` is a link under the answer: the Privacy Policy unless `link` says otherwise. */
 export type FaqItem = { q: string; a: string | ((f: FaqFacts) => string); more?: string; link?: 'team' | 'ringcentral' };
@@ -148,6 +150,8 @@ export const en = {
       accentNames: ['IlvolAI violet', 'Ilvol green', 'Teal', 'Sky', 'Indigo', 'Rose', 'Amber', 'Graphite'],
       payTitle: "Pay in so'm",
       payBody: 'Subscribe or top up with Payme or Click. Your plan updates by itself once the payment clears.',
+      telegramTitle: 'Every load in your Telegram',
+      telegramBody: (plans: string[]) => `After each call, our bot sends the driver message to your own Telegram, so the load is on your phone too. Connect it once in the app's Settings. Included with ${andList(plans)}.`,
     },
     confidence: {
       eyebrow: 'Confidence on every field',
@@ -185,7 +189,7 @@ export const en = {
         title: (days: number) => `Try Pro free for ${days} ${days === 1 ? 'day' : 'days'}`,
         code: 'Code',
         steps: 'Download the app, sign up and enter the code, or redeem it later from the plan picker or Settings.',
-        terms: ['No card or payment method needed', 'Nothing is charged when the trial ends', 'Your account goes back to Free unless you choose a plan', 'One trial per account'],
+        terms: ['No card or payment method needed', 'Nothing is charged when the trial ends', 'Your account goes back to Free unless you choose a plan', 'One trial per account', 'The Telegram bot is not part of the trial'],
       },
       units: {
         forever: 'UZS · forever',
@@ -209,6 +213,7 @@ export const en = {
         noCard: 'No card to start',
         noDailyLimit: 'No daily limit',
         ringCentral: 'RingCentral integration',
+        telegram: 'Each load sent to your Telegram',
         micAndSystem: 'Mic and system audio capture',
         noCommitment: 'No monthly commitment',
         topUpFrom: (n: number) => `Top up from ${num(n)} minutes`,
@@ -300,6 +305,7 @@ export const en = {
         { q: 'What do you keep from a call, and for how long?', a: 'The transcript of each call and the load fields taken from it are saved in your account, so you can find them in History. They stay for as long as your account exists, and you can delete any load yourself. If you delete your account, the loads you captured outside a company are deleted with it. Loads captured for a company stay with the company.', more: 'Privacy Policy, section 6' },
         { q: 'Who can read my transcripts?', a: 'Your account can read its own loads, and no other account can. If you use IlvolAI through a company, the company’s owners and admins can also see the loads captured for the company. To fill in the fields and score the call, the transcript text (not the audio) is sent to the language model service named in the Privacy Policy.', more: 'Privacy Policy, section 3' },
         { q: 'Can I try Pro before paying?', a: (f) => `Yes. Enter the code ${f.trial.code} when you sign up, or later from the plan picker or Settings, for ${f.trial.days} ${f.trial.days === 1 ? 'day' : 'days'} of Pro. You do not add a card or any payment method, and nothing is charged when the trial ends: your account simply goes back to Free unless you choose a plan yourself. Buying Pro during the trial keeps the days you have left. One trial per account.` },
+        { q: 'Can IlvolAI send my loads to Telegram?', a: (f) => `Yes, on ${andList(f.telegramPlans)}. Connect your Telegram once in the app's Settings, and after each call our bot sends you the load's driver message, the same text you copy for your driver. On a Team plan each dispatcher connects their own Telegram and gets only their own loads. The Pro trial and other plans given with a promo code do not include it.` },
         { q: 'Can I fix a wrong field?', a: 'Yes. Every field is editable before you copy, and low-confidence fields are flagged so you know where to look.' },
         { q: 'Does it work on Mac?', a: 'Not yet. IlvolAI runs on Windows 10 and 11 today, and a macOS build is planned.' },
         { q: 'Does my whole team need their own plan?', a: (f) => `No. A Team plan is bought once for your organization, at ${num(f.team.pricePerSeat)} UZS a seat a month, for at least ${seats(f.team.minSeats)}. Every member, the owner included, is a seat, and everyone draws from one shared pool of ${num(f.team.minutesPerSeat)} talk minutes a seat.`, more: 'How Team works', link: 'team' },

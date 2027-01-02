@@ -87,7 +87,7 @@ export type PlanUnit = 'forever' | 'month' | 'minute' | 'seatMonth';
 /** A feature line: a key of plans.features in the dictionaries, with its number if it takes one. */
 export type PlanFeature = [
   key: 'minutesMonth' | 'minutesSeatPool' | 'allFields' | 'noCard' | 'noDailyLimit' | 'ringCentral' | 'micAndSystem'
-    | 'noCommitment' | 'topUpFrom' | 'topUpAny' | 'neverExpire' | 'billedForSeats' | 'adminConsole' | 'officeBalance' | 'upToMembers',
+    | 'telegram' | 'noCommitment' | 'topUpFrom' | 'topUpAny' | 'neverExpire' | 'billedForSeats' | 'adminConsole' | 'officeBalance' | 'upToMembers',
   n?: number,
 ];
 
@@ -108,8 +108,17 @@ export interface Plan {
 }
 
 const capture = (p: CataloguePlan): PlanFeature => (p.ringcentral ? ['ringCentral'] : ['micAndSystem']);
+
+// The plans whose users can have each load sent to their own Telegram (RON-231).
+// The app decides this in plan_limits.telegram (ilvol repo,
+// loadform/supabase/migrations/20261205000000_telegram_link.sql and
+// loadform/docs/telegram-bot.md), but its public `plans` function does not
+// return that column yet, so the list is kept here: change both together.
+// A promo subscription, such as the Pro trial, never includes it.
+const telegramIds: CatalogueId[] = ['pro', 'max', 'team_pro'];
+const telegram = (p: CataloguePlan): PlanFeature[] => (telegramIds.includes(p.plan) ? [['telegram']] : []);
 const memberCap = (p: CataloguePlan): PlanFeature[] => (p.max_members ? [['upToMembers', p.max_members]] : []);
-const monthly = (p: CataloguePlan): PlanFeature[] => [['minutesMonth', p.monthly_minutes ?? 0], ['noDailyLimit'], capture(p)];
+const monthly = (p: CataloguePlan): PlanFeature[] => [['minutesMonth', p.monthly_minutes ?? 0], ['noDailyLimit'], capture(p), ...telegram(p)];
 
 const cardFeatures: Record<CatalogueId, (p: CataloguePlan) => PlanFeature[]> = {
   free: (p) => [['minutesMonth', p.monthly_minutes ?? 0], ['allFields', fieldCount], ['noCard']],
@@ -122,6 +131,7 @@ const cardFeatures: Record<CatalogueId, (p: CataloguePlan) => PlanFeature[]> = {
     ['billedForSeats', p.min_seats],
     ['adminConsole'],
     ...(p.ringcentral ? [['ringCentral'] as PlanFeature] : []),
+    ...telegram(p),
     ...memberCap(p),
   ],
   team_payg: (p) => [['noCommitment'], ['officeBalance'], ['adminConsole'], ...memberCap(p)],
@@ -146,6 +156,9 @@ export const teamPlans: Plan[] = catalogue.filter((p) => p.team).map(card);
 
 /** The plans (dictionary ids) that include the RingCentral integration, in page order. */
 export const ringCentralPlans: PlanId[] = catalogue.filter((p) => p.ringcentral).map((p) => planId[p.plan]);
+
+/** The plans (dictionary ids) that send each load to the user's Telegram, in page order. */
+export const telegramPlans: PlanId[] = catalogue.filter((p) => telegramIds.includes(p.plan)).map((p) => planId[p.plan]);
 
 /** The figures behind the Team section (RON-141) and the Team FAQ answers. */
 export interface TeamFacts {
