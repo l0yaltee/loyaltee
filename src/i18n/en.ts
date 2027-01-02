@@ -3,7 +3,7 @@
 // Numbers that also live in src/data (minutes, prices, field count) are passed
 // in as arguments so every language shows the same figures.
 
-import type { TeamFacts } from '../data/ilvol';
+import type { ProTrial, TeamFacts } from '../data/ilvol';
 import { formatNumber } from './format';
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -15,6 +15,8 @@ const andList = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')
 /** What the FAQ answers that quote plan figures are given. */
 export interface FaqFacts {
   team: TeamFacts;
+  /** The Pro trial code and its length (proTrial in src/data/ilvol.ts). */
+  trial: ProTrial;
   /** Names of the plans that include RingCentral, in this language. */
   ringCentralPlans: string[];
 }
@@ -178,6 +180,13 @@ export const en = {
       contactMiddle: ' or message us on ',
       contactTelegram: 'Telegram',
       contactAfter: '.',
+      // The 14-day Pro trial (proTrial in src/data/ilvol.ts); the code is shown next to `code`.
+      trial: {
+        title: (days: number) => `Try Pro free for ${days} ${days === 1 ? 'day' : 'days'}`,
+        code: 'Code',
+        steps: 'Download the app, sign up and enter the code, or redeem it later from the plan picker or Settings.',
+        terms: ['No card or payment method needed', 'Nothing is charged when the trial ends', 'Your account goes back to Free unless you choose a plan', 'One trial per account'],
+      },
       units: {
         forever: 'UZS · forever',
         month: 'UZS / month',
@@ -290,6 +299,7 @@ export const en = {
         { q: 'Is my call audio recorded or stored?', a: 'No. While a capture is running, the app streams the audio live to Deepgram, the speech-to-text service we use, and gets the words back. The app does not save the audio on your PC, and we do not keep recordings on our servers. It only listens while you have a capture running.', more: 'Privacy Policy' },
         { q: 'What do you keep from a call, and for how long?', a: 'The transcript of each call and the load fields taken from it are saved in your account, so you can find them in History. They stay for as long as your account exists, and you can delete any load yourself. If you delete your account, the loads you captured outside a company are deleted with it. Loads captured for a company stay with the company.', more: 'Privacy Policy, section 6' },
         { q: 'Who can read my transcripts?', a: 'Your account can read its own loads, and no other account can. If you use IlvolAI through a company, the company’s owners and admins can also see the loads captured for the company. To fill in the fields and score the call, the transcript text (not the audio) is sent to the language model service named in the Privacy Policy.', more: 'Privacy Policy, section 3' },
+        { q: 'Can I try Pro before paying?', a: (f) => `Yes. Enter the code ${f.trial.code} when you sign up, or later from the plan picker or Settings, for ${f.trial.days} ${f.trial.days === 1 ? 'day' : 'days'} of Pro. You do not add a card or any payment method, and nothing is charged when the trial ends: your account simply goes back to Free unless you choose a plan yourself. Buying Pro during the trial keeps the days you have left. One trial per account.` },
         { q: 'Can I fix a wrong field?', a: 'Yes. Every field is editable before you copy, and low-confidence fields are flagged so you know where to look.' },
         { q: 'Does it work on Mac?', a: 'Not yet. IlvolAI runs on Windows 10 and 11 today, and a macOS build is planned.' },
         { q: 'Does my whole team need their own plan?', a: (f) => `No. A Team plan is bought once for your organization, at ${num(f.team.pricePerSeat)} UZS a seat a month, for at least ${seats(f.team.minSeats)}. Every member, the owner included, is a seat, and everyone draws from one shared pool of ${num(f.team.minutesPerSeat)} talk minutes a seat.`, more: 'How Team works', link: 'team' },
