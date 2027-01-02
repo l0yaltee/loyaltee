@@ -110,3 +110,16 @@ The original designs were desktop canvases. On top of them:
 ## Still to fill in
 
 - `contact.phone` — hidden until set.
+
+## OpenAI product feed (ilvolAI)
+
+The Stable Agentic Commerce product feed is generated as a gzip-compressed JSONL file at `/openai-products.jsonl.gz` when configured. If market/currency configuration is absent, the static build does not publish the feed route at all. It is generated from the same live plan catalogue as the pricing page, so monthly subscription prices and the Team Pro minimum-seat total stay aligned. Free and pay-as-you-go plans are intentionally excluded: the discovery feed requires a positive item price, and the current PAYG catalogue is a per-minute rate rather than a fixed purchasable item.
+
+Before enabling the feed, confirm with OpenAI that the integration accepts the seller's country and UZS currency. The current shared upload documentation describes US-standard uploads and says additional markets require confirmation; do not assume Uzbekistan is enabled. Configure the deployment environment only after that confirmation:
+
+- `OPENAI_COMMERCE_TARGET_COUNTRIES` — comma-separated, OpenAI-approved ISO country codes.
+- `OPENAI_COMMERCE_STORE_COUNTRY` — the seller's store country, included in the target list.
+- `OPENAI_COMMERCE_CURRENCY=UZS` — the feed currently uses the app's actual UZS catalogue prices; it will not relabel or silently convert them.
+- `OPENAI_COMMERCE_DIGITAL_ENABLED=true` — set only after OpenAI confirms `is_digital` is enabled for this integration.
+
+Until the required market and currency variables are configured, the build omits the feed file instead of publishing an incomplete or misleading feed. Checkout eligibility is not enabled by this feed; OpenAI requires a separate checkout integration.
